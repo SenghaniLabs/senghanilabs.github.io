@@ -24,46 +24,76 @@
 
 <main class="legal">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective date: 6 December 2026</p>
+<p class="meta">Effective date: 7 December 2026</p>
 
 <p>Defio is made by Dharmesh Senghani, trading as SenghaniLabs, in the United Kingdom ("SenghaniLabs", "we", "us"). We are the data controller for the personal data described in this policy. You can contact us at <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a>.</p>
 
 <h2>The short version</h2>
 <ul>
-<li>Your health and food data is stored on your phone, not on our servers.</li>
-<li>We do not sell your data, share it with advertisers, or show ads.</li>
+<li>Your health and food data is stored on your phone, not on our servers. There is no account to make.</li>
+<li>The only photo that ever leaves your phone is a meal photo, and only when you use Meal scan. It is used to work out what is on your plate and is never stored.</li>
+<li>We do not sell your data, share it with advertisers, show ads, or use analytics or trackers.</li>
 <li>You can delete everything at any time from the app's settings, or by uninstalling the app.</li>
 </ul>
 
 <h2>Data the Defio app uses</h2>
-<p><strong>Profile and goals.</strong> Your age, sex, height, current weight, target weight, activity level and chosen goal. Defio uses these to calculate your daily calorie, protein, carbohydrate, fat and fibre targets.</p>
-<p><strong>Food diary.</strong> The foods, meals, portion sizes and custom foods you log, and the nutrition values that go with them.</p>
-<p><strong>Activity and body data from Health Connect.</strong> With your permission, Defio reads steps, exercise sessions, active and total calories burned, and weight from Health Connect. This can include data recorded by other apps and devices, such as Samsung Health. Defio only reads the data types you approve, and you can withdraw permission at any time in Health Connect.</p>
+<p><strong>Profile and goals.</strong> Your name (only if you give one), age, sex, height, weight, body fat, target weight, activity level and chosen goal. Defio uses these to calculate your daily calorie, protein, carbohydrate, fat and fibre targets.</p>
+<p><strong>Food diary and plans.</strong> The foods, meals, portion sizes and custom foods you log, your Quick add list, workouts, recipes, shopping list, badges and settings.</p>
+<p><strong>Avatar photo.</strong> Only if you choose to take one. It stays on your phone.</p>
+<p><strong>Activity and body data from Health Connect.</strong> With your permission, Defio reads steps, active calories, total calories burned, exercise, distance, weight, body fat, sleep, heart rate, resting heart rate, nutrition and hydration from Health Connect. This can include data recorded by other apps and devices, such as Samsung Health. Defio only reads the data types you approve, never writes to Health Connect, and you can withdraw permission at any time in Health Connect.</p>
 <p><strong>Progress records.</strong> Your daily totals, deficit history, streaks and goal timeline, which Defio calculates from the data above.</p>
-<p><strong>Camera.</strong> When you scan a barcode, Defio uses your camera to read the barcode only. Images are not stored or sent anywhere.</p>
+<p><strong>Your country.</strong> Defio reads which country your mobile network is in (no location needed), to suggest local shops and products first.</p>
 
 <h2>Where your app data is stored</h2>
 <p>All of the data above is stored locally on your device. SenghaniLabs does not run servers that receive or store your health, food or profile data, and we cannot see it.</p>
-<p>When you scan a barcode or search for a food, the barcode number or search term is sent to our food database provider, Open Food Facts, to look up nutrition information. No personal or health data is sent with that request.</p>
+<p><strong>Backups.</strong> If you choose Back up in Settings, the app saves one file with your data in the place you pick, such as your Downloads folder or your own Google Drive. The app does not send it anywhere else. The file is not password-protected, so keep it private.</p>
+
+<h2>When the app uses the internet</h2>
+<p>Only to look things up. No health data or personal details are sent with these requests.</p>
+<ul>
+<li><strong>Food search and barcodes:</strong> your search words or the barcode number go to Open Food Facts and USDA FoodData Central to find nutrition information.</li>
+<li><strong>Prices:</strong> the product goes to Open Food Facts Prices.</li>
+<li><strong>Nearby shops and takeaways:</strong> only if you allow location. Your position, rounded to about 1 km, goes to OpenStreetMap (Overpass). Your location is not stored.</li>
+<li><strong>Recipe links:</strong> the app downloads the web page you paste, to read the recipe.</li>
+<li><strong>Meal scan:</strong> only when you use it (see below).</li>
+</ul>
+<p>Like any internet request, these services can see your phone's internet (IP) address. Their own privacy policies apply.</p>
+
+<h2>Camera</h2>
+<p>The camera is used to scan barcodes, to read a nutrition label you photograph, to photograph a meal for Meal scan and, if you choose, to take your avatar photo. Barcodes, label text and faces are recognised on the phone itself (Google ML Kit, which works offline), and those photos are not uploaded. A label photo is deleted as soon as it has been read. Meal photos are the only photos that leave the phone.</p>
+
+<h2>Meal scan</h2>
+<p>When you scan a meal, the photo (reduced to about 1,300 pixels on its longest side), and a note if you type one, is sent to Defio's meal scan server, which runs on Cloudflare. The server passes it to Anthropic's Claude API, which names the foods, estimates the amounts and estimates their calories and nutrients. Nothing else about you is sent: not your name, profile, diary, Health Connect data or email.</p>
+<p>To allow each phone a few scans a day, the app creates a random ID for your phone that is not linked to you, and sends it with each scan. The server keeps only a daily count of scans for that ID and for the internet address the scan came from. These counts are deleted after 2 days.</p>
+<p>Neither the app nor our server keeps the meal photo. Anthropic processes it under its commercial terms and privacy policy. Meal scan is optional: you can log food without it.</p>
+
+<h2>Voice</h2>
+<p>If you tap Speak to say what you ate, your phone's own speech service (usually Google's) turns your words into text. Defio never records or receives the audio and needs no microphone permission; it only receives the text.</p>
+
+<h2>Reminders and widget</h2>
+<p>Reminders are created on your phone and nothing is sent anywhere. If you add the home screen widget, it shows today's calories and protein, so anyone who can see your screen can see them.</p>
 
 <h2>Website waitlist</h2>
 <p>If you join the waitlist on this website, we collect your email address so we can tell you when Defio launches. Sign-ups are processed by our form provider, Formspree, on our behalf. We use your email only for Defio launch and early-access news, and every email includes a way to unsubscribe. We delete waitlist emails within 12 months of launch, or sooner if you ask. Our legal basis is your consent, which you can withdraw at any time by emailing us.</p>
 
 <h2>Why we use your data, and our legal basis</h2>
-<p>We use your data only to provide Defio's features: calculating your targets, showing your deficit, tracking your progress and syncing your activity.</p>
-<p>Because food, weight and activity data can reveal information about your health, we treat it as special category data under UK GDPR. We process it only with your explicit consent, which you give when you set up your profile and when you grant Health Connect permissions. You can withdraw consent at any time by revoking permissions or deleting your data.</p>
+<p>We use your data only to provide Defio's features: calculating your targets, showing your deficit, tracking your progress, syncing your activity and recognising meals you scan.</p>
+<p>Because food, weight and activity data can reveal information about your health, we treat it as special category data under UK GDPR. We process it only with your explicit consent, which you give when you set up your profile, when you grant Health Connect permissions and each time you choose to scan a meal. You can withdraw consent at any time by revoking permissions, not using Meal scan, or deleting your data.</p>
 
 <h2>Health Connect</h2>
-<p>Defio's use of information received from Health Connect adheres to the Health Connect Permissions policy, including the Limited Use requirements. In particular, we do not use Health Connect data for advertising, we do not sell it, and we do not transfer it to third parties except as needed to provide the features you use, to comply with law, or with your explicit consent. Defio does not write data to Health Connect unless a feature clearly tells you it will.</p>
+<p>Defio's use of information received from Health Connect adheres to the Health Connect Permissions policy, including the Limited Use requirements. Health Connect data is used only to show your activity, calories burned, scores and weight inside the app. We do not use it for advertising, we do not sell it, and it is never sent to our meal scan server or any other third party.</p>
 
 <h2>Sharing</h2>
-<p>We do not sell, rent or share your personal data with third parties, apart from the waitlist form provider described above. We do not use advertising or third-party tracking.</p>
+<p>We do not sell, rent or share your personal data for advertising. We use these service providers only to make the features above work: Open Food Facts and USDA FoodData Central (food lookups), OpenStreetMap (nearby shops, if you allow location), Cloudflare and Anthropic (Meal scan), and Formspree (the website waitlist). We do not use advertising or third-party tracking.</p>
+
+<h2>International transfers</h2>
+<p>Some of these providers, including Cloudflare and Anthropic, may process data outside the UK, for example in the United States. Where that happens, the transfer is covered by the safeguards in those providers' terms.</p>
 
 <h2>How long we keep data</h2>
-<p>App data stays on your device until you delete it in the app or uninstall Defio. Uninstalling removes all Defio data from your phone. Data in Health Connect belongs to Health Connect and is not deleted by Defio.</p>
+<p>App data stays on your device until you delete it in the app or uninstall Defio. Uninstalling removes all Defio data from your phone. Meal photos are not kept, and meal scan counts are deleted after 2 days. Data in Health Connect belongs to Health Connect and is not deleted by Defio.</p>
 
 <h2>Security</h2>
-<p>App data is protected by your phone's own security, including its lock screen and Android's app sandboxing, which stops other apps reading Defio's storage. This website is served over HTTPS.</p>
+<p>App data is protected by your phone's own security, including its lock screen and Android's app sandboxing, which stops other apps reading Defio's storage. Meal scan photos, food lookups and this website are sent over HTTPS.</p>
 
 <h2>Your rights</h2>
 <p>Under UK GDPR you have the right to access, correct, delete and receive a copy of your personal data, to restrict or object to its use, and to withdraw consent. Because app data is stored on your phone, you can exercise most of these rights directly in the app. For anything else, email <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a> and we will reply within one month.</p>
@@ -73,7 +103,7 @@
 <p>Defio is intended for adults aged 18 and over. We do not knowingly collect data from children.</p>
 
 <h2>Not medical advice</h2>
-<p>Defio provides general nutrition and activity estimates. It is not a medical device and does not diagnose, treat or prevent any condition. Speak to a healthcare professional before making significant changes to your diet or exercise.</p>
+<p>Defio provides general nutrition and activity estimates, including AI estimates from Meal scan. It is not a medical device and does not diagnose, treat or prevent any condition. Speak to a healthcare professional before making significant changes to your diet or exercise.</p>
 
 <h2>Changes to this policy</h2>
 <p>If we change how Defio uses data, we will update this policy, change the effective date, and tell you in the app before the change takes effect.</p>
