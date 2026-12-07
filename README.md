@@ -1,3 +1,3 @@
-# PulseFit website
+# Defio website
 
-Waitlist page and privacy policy for PulseFit by SenghaniLabs.
+Waitlist page and privacy policy for Defio by SenghaniLabs.

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PulseFit — Know your deficit. Reach your goal.</title>
-<meta name="description" content="PulseFit is the calorie tracker that judges your week, not your day. Go over? Burn it off or balance it out. Built for Android and plant-based eaters. Join the waitlist.">
+<title>Defio — Know your deficit. Reach your goal.</title>
+<meta name="description" content="Defio is the calorie tracker that judges your week, not your day. Go over? Burn it off or balance it out. Built for Android and plant-based eaters. Join the waitlist.">
 <meta name="theme-color" content="#0A0C0B">
-<meta property="og:title" content="PulseFit — Know your deficit. Reach your goal.">
+<meta property="og:title" content="Defio — Know your deficit. Reach your goal.">
 <meta property="og:description" content="Have the takeaway. Burn it off or balance it out. Still hit your goal. Join the waitlist.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -18,9 +18,9 @@
 <body>
 
 <header class="wrap top">
-  <a class="brand" href="./" aria-label="PulseFit home">
+  <a class="brand" href="./" aria-label="Defio home">
     <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4FE3A4"/><path d="M6 17h5l3-7 4 13 3-6h5" fill="none" stroke="#0A0C0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>PulseFit</span>
+    <span>Defio</span>
   </a>
   <a class="pill" href="#join">Join the waitlist</a>
 </header>
@@ -31,7 +31,7 @@
     <p class="eyebrow">Coming soon to Android</p>
     <h1>Know your deficit.<br><span class="quiet">Reach your goal.</span></h1>
     <p style="margin:24px 0 0;font-family:var(--display);font-weight:600;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;color:var(--accent)">Your week counts. Not just your day.</p>
-    <p class="lead" style="margin-top:20px">Have the takeaway. Burn it off or balance it out, and still hit your goal. PulseFit tracks your calories, protein and activity across the whole week, with scores and streaks that keep you going. Built for plant-based eaters who want to hit their protein.</p>
+    <p class="lead" style="margin-top:20px">Have the takeaway. Burn it off or balance it out, and still hit your goal. Defio tracks your calories, protein and activity across the whole week, with scores and streaks that keep you going. Built for plant-based eaters who want to hit their protein.</p>
     <form class="join" id="join" data-waitlist>
       <label class="sr" for="email">Email address</label>
       <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
@@ -42,14 +42,14 @@
   </div>
 
   <div class="phone-col">
-    <div class="phone"><img class="shot" src="app-progress.webp?v=1" width="480" height="1011" alt="PulseFit Progress screen showing an average deficit of 592 kcal a day, about 0.5 kg a week, right on plan"></div>
+    <div class="phone"><img class="shot" src="app-progress.webp?v=1" width="480" height="1011" alt="Defio Progress screen showing an average deficit of 592 kcal a day, about 0.5 kg a week, right on plan"></div>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap pad">
     <h2 style="max-width:640px">More than a food diary.</h2>
-    <p class="body" style="margin-top:20px;max-width:620px;font-size:17px">Most calorie apps turn red the moment you go over. PulseFit gives you a plan instead.</p>
+    <p class="body" style="margin-top:20px;max-width:620px;font-size:17px">Most calorie apps turn red the moment you go over. Defio gives you a plan instead.</p>
     <div class="cards">
       <article class="card">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4FE3A4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 15h2M11 15h2M15 15h2"/></svg>
@@ -78,7 +78,7 @@
 <section class="wrap pad how">
   <div>
     <h2>Set up in two minutes.</h2>
-    <p class="body" style="margin-top:20px;font-size:17px">Tell PulseFit where you are and where you want to be. It handles the maths.</p>
+    <p class="body" style="margin-top:20px;font-size:17px">Tell Defio where you are and where you want to be. It handles the maths.</p>
   </div>
   <ol>
     <li><span class="n">01</span><div><div class="t">Choose your goal</div><div class="d">Lose fat, maintain or build. Set your target weight and get your daily calories, protein, carbs, fat and fibre.</div></div></li>
@@ -132,7 +132,7 @@ document.querySelectorAll("form[data-waitlist]").forEach(form => {
       if (!res.ok) throw new Error();
       form.reset();
       note.className = "note ok";
-      note.textContent = "You're on the list. We'll email you when PulseFit is ready.";
+      note.textContent = "You're on the list. We'll email you when Defio is ready.";
       btn.textContent = "You're in";
     } catch {
       note.className = "note err";
