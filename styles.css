@@ -42,6 +42,31 @@ h1 .quiet{color:#9BA39E}
 .join.secondary button{background:transparent;color:var(--text);border:1px solid var(--line2)}
 .join.secondary button:hover{background:transparent;border-color:var(--accent)}
 
+/* feedback form */
+.fb{display:flex;flex-direction:column;gap:28px}
+.fb fieldset{border:none;margin:0;padding:0}
+.fb legend,.fb .field>span{display:block;margin-bottom:10px;font-weight:600;font-size:15px;color:var(--text)}
+.fb em{font-style:normal;font-weight:400;color:var(--dim);margin-left:6px}
+.fb .chips{display:flex;flex-wrap:wrap;gap:10px}
+.fb .chips label{position:relative;cursor:pointer}
+.fb .chips input{position:absolute;opacity:0;width:1px;height:1px}
+.fb .chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--field);color:var(--soft);font-size:15px;transition:border-color .2s,background .2s,color .2s}
+.fb .chips label:hover span{border-color:var(--accent)}
+.fb .chips input:checked+span{border-color:var(--accent);background:rgba(79,227,164,.12);color:var(--text)}
+.fb .chips input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.fb .field{display:flex;flex-direction:column}
+.fb input[type=text],.fb input[type=email],.fb textarea{width:100%;box-sizing:border-box;min-height:52px;padding:14px 18px;border-radius:14px;border:1px solid var(--line2);background:var(--field);color:var(--text);font:16px/1.5 var(--body)}
+.fb textarea{resize:vertical;min-height:170px}
+.fb input::placeholder,.fb textarea::placeholder{color:#6E7671}
+.fb input:focus,.fb textarea:focus{outline:none;border-color:var(--accent)}
+.fb small{margin-top:8px;font-size:13px;color:var(--dim)}
+.fb .count{align-self:flex-end}
+.fb .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+.fb button{align-self:flex-start;min-height:56px;padding:0 32px;border:none;border-radius:14px;background:var(--accent);color:var(--bg);font:600 16px var(--body);cursor:pointer;transition:background .2s}
+.fb button:hover{background:var(--accent2)}
+.fb button:disabled{opacity:.6;cursor:default}
+.legal .fine{margin-top:40px;font-size:14px;color:var(--dim)}
+
 /* phone */
 .phone-col{flex:1 1 360px;display:flex;justify-content:center}
 .phone{width:320px;height:650px;border-radius:48px;background:var(--field);border:1px solid var(--line2);padding:14px;box-shadow:0 40px 120px rgba(79,227,164,.12)}
