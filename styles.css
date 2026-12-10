@@ -35,6 +35,12 @@ h1 .quiet{color:#9BA39E}
 .note{margin:16px 0 0;font-size:14px;color:var(--dim);min-height:20px}
 .note.ok{color:var(--accent)}.note.err{color:#F4A38C}
 .center .join,.center .note{margin-left:auto;margin-right:auto}
+.download{display:inline-flex;align-items:center;gap:12px;margin:40px 0 0;min-height:60px;padding:0 32px;border-radius:14px;background:var(--accent);color:var(--bg);font:600 17px var(--body);text-decoration:none;transition:background .2s;box-shadow:0 12px 40px rgba(79,227,164,.18)}
+.download:hover{background:var(--accent2);color:var(--bg)}
+.alt{margin:40px 0 0;font-size:15px;color:var(--dim)}
+.join.secondary{margin-top:12px}
+.join.secondary button{background:transparent;color:var(--text);border:1px solid var(--line2)}
+.join.secondary button:hover{background:transparent;border-color:var(--accent)}
 
 /* phone */
 .phone-col{flex:1 1 360px;display:flex;justify-content:center}

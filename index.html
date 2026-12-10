@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -22,17 +22,20 @@
     <svg width="40" height="40" viewBox="0 0 1024 1024" aria-hidden="true" style="border-radius:10px"><rect width="1024" height="1024" rx="228" fill="#0B0D0A"/><defs><linearGradient id="dl1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4FA800"/><stop offset="1" stop-color="#C8FF2E"/></linearGradient><radialGradient id="dl2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#C8FF2E" stop-opacity="0.18"/><stop offset="1" stop-color="#C8FF2E" stop-opacity="0"/></radialGradient></defs><circle cx="512" cy="512" r="430" fill="url(#dl2)"/><circle cx="512" cy="512" r="300" fill="none" stroke="#C8FF2E" stroke-opacity="0.12" stroke-width="96"/><path d="M 783.9 385.2 A 300 300 0 1 0 783.9 638.8" fill="none" stroke="url(#dl1)" stroke-width="96" stroke-linecap="round"/><path d="M 318 512 H 424 L 472 360 L 544 664 L 594 512 H 820" fill="none" stroke="#FFFFFF" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><circle cx="884" cy="512" r="74" fill="#C8FF2E" fill-opacity="0.22"/><circle cx="884" cy="512" r="44" fill="#C8FF2E"/></svg>
     <span>Defio</span>
   </a>
-  <a class="pill" href="#join">Join the waitlist</a>
+  <a class="pill" href="https://play.google.com/apps/testing/com.senghanilabs.health">Download the beta</a>
 </header>
 
 <main>
 <section class="wrap hero">
   <div class="hero-copy">
-    <p class="eyebrow">Coming soon to Android</p>
+    <p class="eyebrow">Beta now open on Android</p>
     <h1>Know your deficit.<br><span class="quiet">Reach your goal.</span></h1>
     <p style="margin:24px 0 0;font-family:var(--display);font-weight:600;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;color:var(--accent)">Your week counts. Not just your day.</p>
     <p class="lead" style="margin-top:20px">Have the takeaway. Burn it off or balance it out, and still hit your goal. Defio tracks your calories, protein and activity across the whole week, with scores and streaks that keep you going.</p>
-    <form class="join" id="join" data-waitlist>
+    <a class="download" href="https://play.google.com/apps/testing/com.senghanilabs.health"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Download the beta</a>
+    <p class="note">Free on Android, through Google Play.</p>
+    <p class="alt">On iPhone, or want launch news? Join the waitlist.</p>
+    <form class="join secondary" id="join" data-waitlist>
       <label class="sr" for="email">Email address</label>
       <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
       <input type="text" name="_gotcha" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -99,9 +102,11 @@
 
 <section class="band" style="border-bottom:none">
   <div class="center">
-    <h2>Be first in line.</h2>
-    <p class="lead">Join the waitlist for early access and launch news. One email when it's ready.</p>
-    <form class="join" data-waitlist>
+    <h2>Try it today.</h2>
+    <p class="lead">The Defio beta is open on Android. Download it from Google Play.</p>
+    <a class="download" href="https://play.google.com/apps/testing/com.senghanilabs.health"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Download the beta</a>
+    <p class="alt">On iPhone, or want launch news? Join the waitlist. One email when it's ready.</p>
+    <form class="join secondary" data-waitlist>
       <label class="sr" for="email2">Email address</label>
       <input id="email2" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
       <input type="text" name="_gotcha" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
