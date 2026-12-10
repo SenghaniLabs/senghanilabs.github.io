@@ -44,7 +44,8 @@ h1 .quiet{color:#9BA39E}
 
 /* feedback form */
 .fb{display:flex;flex-direction:column;gap:28px}
-.fb fieldset{border:none;margin:0;padding:0}
+.fb fieldset{border:none;margin:0;padding:0;min-width:0}
+.fb legend{padding:0}
 .fb legend,.fb .field>span{display:block;margin-bottom:10px;font-weight:600;font-size:15px;color:var(--text)}
 .fb em{font-style:normal;font-weight:400;color:var(--dim);margin-left:6px}
 .fb .chips{display:flex;flex-wrap:wrap;gap:10px}
