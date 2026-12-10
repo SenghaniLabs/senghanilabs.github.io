@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://formspree.io; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Defio — Know your deficit. Reach your goal.</title>
 <meta name="description" content="Defio is the calorie tracker that judges your week, not your day. Go over? Burn it off or balance it out. Built for Android and plant-based eaters. Join the waitlist.">
 <meta name="theme-color" content="#0A0C0B">
@@ -37,7 +39,7 @@
     <p class="alt">On iPhone, or want launch news? Join the waitlist.</p>
     <form class="join secondary" id="join" data-waitlist>
       <label class="sr" for="email">Email address</label>
-      <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
+      <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
       <input type="text" name="_gotcha" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit">Get early access</button>
     </form>
@@ -108,7 +110,7 @@
     <p class="alt">On iPhone, or want launch news? Join the waitlist. One email when it's ready.</p>
     <form class="join secondary" data-waitlist>
       <label class="sr" for="email2">Email address</label>
-      <input id="email2" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
+      <input id="email2" name="email" type="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
       <input type="text" name="_gotcha" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit">Get early access</button>
     </form>
@@ -122,30 +124,6 @@
   <nav><a href="privacy.html">Privacy policy</a><a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a></nav>
 </footer>
 
-<script>
-// Waitlist sign-up. Paste your Formspree form endpoint below.
-const FORM_ENDPOINT = "https://formspree.io/f/mbgyjqpg";
-document.querySelectorAll("form[data-waitlist]").forEach(form => {
-  const note = form.nextElementSibling;
-  const btn = form.querySelector("button");
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    btn.disabled = true; btn.textContent = "Joining…";
-    note.className = "note";
-    try {
-      const res = await fetch(FORM_ENDPOINT, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-      if (!res.ok) throw new Error();
-      form.reset();
-      note.className = "note ok";
-      note.textContent = "You're on the list. We'll email you when Defio is ready.";
-      btn.textContent = "You're in";
-    } catch {
-      note.className = "note err";
-      note.textContent = "Something went wrong. Please try again in a moment.";
-      btn.disabled = false; btn.textContent = "Get early access";
-    }
-  });
-});
-</script>
+<script src="waitlist.js?v=1"></script>
 </body>
 </html>
