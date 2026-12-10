@@ -33,10 +33,10 @@
 
 <h2>The short version</h2>
 <ul>
-<li>Your health and food data is stored on your phone, not on our servers. There is no account to make.</li>
+<li>Your health and food data is stored on your phone. A Defio account is optional: if you make one, it keeps a private cloud backup of your data that only you can read.</li>
 <li>The only photo that ever leaves your phone is a meal photo, and only when you use Meal scan. It is used to work out what is on your plate and is never stored.</li>
 <li>We do not sell your data, share it with advertisers, show ads, or use analytics or trackers.</li>
-<li>You can delete everything at any time from the app's settings, or by uninstalling the app.</li>
+<li>You can delete everything at any time: your account and cloud backups in Settings &gt; Account &gt; Delete account, and the data on your phone by uninstalling the app.</li>
 </ul>
 
 <h2>Data the Defio app uses</h2>
@@ -48,11 +48,17 @@
 <p><strong>Your country.</strong> Defio reads which country your mobile network is in (no location needed), to suggest local shops and products first.</p>
 
 <h2>Where your app data is stored</h2>
-<p>All of the data above is stored locally on your device. SenghaniLabs does not run servers that receive or store your health, food or profile data, and we cannot see it.</p>
+<p>All of the data above is stored locally on your device. If you do not make a Defio account, SenghaniLabs does not receive or store your health, food or profile data. If you do, a private copy is kept in your cloud backup (see below).</p>
 <p><strong>Backups.</strong> If you choose Back up in Settings, the app saves one file with your data in the place you pick, such as your Downloads folder or your own Google Drive. The app does not send it anywhere else. The file is not password-protected, so keep it private.</p>
 
-<h2>When the app uses the internet</h2>
-<p>Only to look things up. No health data or personal details are sent with these requests.</p>
+<h2 id="account">Your Defio account (optional)</h2>
+<p>You can make a Defio account with Google or your email. It gives you 14 days of Defio Premium free, with no card, and keeps a private cloud backup of what you save in Defio: your profile, food diary, weight log, the daily step, calorie and workout summaries read from Health Connect, recipes, workouts, settings and avatar photo.</p>
+<p>Your account and backup are stored by Supabase, on servers in London (UK), encrypted when sent and stored. Only you can read your backup. We keep your latest backup and the one before it. While you are signed in, the app backs up by itself at most every 6 hours, and when you tap Back up now.</p>
+<p>Your email address (and, if you sign in with Google, your name) is used only to sign you in and to send sign-in codes, which are sent through Resend.</p>
+<p id="delete">Delete your account at any time in the app (Settings &gt; Account &gt; Delete account), or by emailing <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a> from your account's email address. Your account, trial and cloud backups are then deleted for good. Signing out or deleting your account does not remove what is saved on your phone.</p>
+<p>Health Connect data in your backup is used only to give it back to you, is never used for advertising, and is never sold or shared.</p>
+
+<h2>When the app uses the internet</h2><p>To look things up, and, if you make an account, to sign in and back up (see above). No health data or personal details are sent with look-ups.</p>
 <ul>
 <li><strong>Food search and barcodes:</strong> your search words or the barcode number go to Open Food Facts and USDA FoodData Central to find nutrition information.</li>
 <li><strong>Prices:</strong> the product goes to Open Food Facts Prices.</li>
@@ -84,25 +90,25 @@
 
 <h2>Why we use your data, and our legal basis</h2>
 <p>We use your data only to provide Defio's features: calculating your targets, showing your deficit, tracking your progress, syncing your activity and recognising meals you scan.</p>
-<p>Because food, weight and activity data can reveal information about your health, we treat it as special category data under UK GDPR. We process it only with your explicit consent, which you give when you set up your profile, when you grant Health Connect permissions and each time you choose to scan a meal. You can withdraw consent at any time by revoking permissions, not using Meal scan, or deleting your data.</p>
+<p>Because food, weight and activity data can reveal information about your health, we treat it as special category data under UK GDPR. We process it only with your explicit consent, which you give when you set up your profile, when you grant Health Connect permissions each time you choose to scan a meal, and when you make a Defio account (for the cloud backup). Your account itself is provided under our agreement with you. You can withdraw consent at any time by revoking permissions, not using Meal scan, deleting your account, or deleting your data.</p>
 
 <h2>Health Connect</h2>
-<p>Defio's use of information received from Health Connect adheres to the Health Connect Permissions policy, including the Limited Use requirements. Health Connect data is used only to show your activity, calories burned, scores and weight inside the app. We do not use it for advertising, we do not sell it, and it is never sent to our meal scan server or any other third party.</p>
+<p>Defio's use of information received from Health Connect adheres to the Health Connect Permissions policy, including the Limited Use requirements. Health Connect data is used only to show your activity, calories burned, scores and weight inside the app. We do not use it for advertising, we do not sell it, and it is never sent to our meal scan server. It is only sent to your own private cloud backup (stored by Supabase) if you make a Defio account.</p>
 
 <h2>Sharing</h2>
-<p>We do not sell, rent or share your personal data for advertising. We use these service providers only to make the features above work: Open Food Facts and USDA FoodData Central (food lookups), OpenStreetMap (nearby shops, if you allow location), Cloudflare and Anthropic (Meal scan), and Formspree (the website waitlist and feedback form). We do not use advertising or third-party tracking.</p>
+<p>We do not sell, rent or share your personal data for advertising. We use these service providers only to make the features above work: Open Food Facts and USDA FoodData Central (food lookups), OpenStreetMap (nearby shops, if you allow location), Cloudflare and Anthropic (Meal scan), Supabase and Resend (your Defio account, cloud backup and sign-in emails), Google (if you sign in with Google), and Formspree (the website waitlist and feedback form). We do not use advertising or third-party tracking.</p>
 
 <h2>International transfers</h2>
-<p>Some of these providers, including Cloudflare and Anthropic, may process data outside the UK, for example in the United States. Where that happens, the transfer is covered by the safeguards in those providers' terms.</p>
+<p>Your account and cloud backup are stored in the UK (London). Some other providers, including Cloudflare, Anthropic and Resend, may process data outside the UK, for example in the United States. Where that happens, the transfer is covered by the safeguards in those providers' terms.</p>
 
 <h2>How long we keep data</h2>
-<p>App data stays on your device until you delete it in the app or uninstall Defio. Uninstalling removes all Defio data from your phone. Meal photos are not kept, and meal scan counts are deleted after 2 days. Data in Health Connect belongs to Health Connect and is not deleted by Defio.</p>
+<p>App data stays on your device until you delete it in the app or uninstall Defio. Uninstalling removes all Defio data from your phone. Your Defio account and its cloud backups (the latest and the one before it) are kept until you delete the account. Meal photos are not kept, and meal scan counts are deleted after 2 days. Data in Health Connect belongs to Health Connect and is not deleted by Defio.</p>
 
 <h2>Security</h2>
-<p>App data is protected by your phone's own security, including its lock screen and Android's app sandboxing, which stops other apps reading Defio's storage. Meal scan photos, food lookups and this website are sent over HTTPS.</p>
+<p>App data is protected by your phone's own security, including its lock screen and Android's app sandboxing, which stops other apps reading Defio's storage. Meal scan photos, food lookups, your account and cloud backups, and this website are sent over HTTPS. Your cloud backup is encrypted when stored, and the database only lets your signed-in account read it.</p>
 
 <h2>Your rights</h2>
-<p>Under UK GDPR you have the right to access, correct, delete and receive a copy of your personal data, to restrict or object to its use, and to withdraw consent. Because app data is stored on your phone, you can exercise most of these rights directly in the app. For anything else, email <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a> and we will reply within one month.</p>
+<p>Under UK GDPR you have the right to access, correct, delete and receive a copy of your personal data, to restrict or object to its use, and to withdraw consent. Because app data is stored on your phone, you can exercise most of these rights directly in the app, including deleting your account. For anything else, email <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a> and we will reply within one month.</p>
 <p>If you are unhappy with how we handle your data, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk">ico.org.uk</a>.</p>
 
 <h2>Children</h2>
