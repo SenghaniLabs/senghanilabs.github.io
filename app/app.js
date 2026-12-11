@@ -93,6 +93,9 @@ const state = {
   summary: null,
   profile: null,
   units: ["kg", "cm", "km"],
+  web: null,
+  view: ["home", "nutrition", "progress", "burn"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home",
+  week: null,
 };
 
 function show(view) {
@@ -347,6 +350,8 @@ async function loadData() {
   state.diary = prefJson("food_diary_v1", {});
   state.profile = prefJson("profile", null);
   state.summary = prefJson("web_summary_v1", null);
+  state.web = prefJson("web_days_v1", null);
+  if (!state.week) state.week = weekStart(today());
   const units = pref("units_v1");
   if (Array.isArray(units) && units.length === 3) state.units = units;
 }
@@ -424,153 +429,549 @@ function weighIns() {
   return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 
+// ---- figures, worked out by the app (web_days_v1) ----
+
+// The app's own colours (lib/theme.dart, dark mode).
+const C = {
+  red: "#FF5A5F", orange: "#FFA53A", green: "#9BF55B", green2: "#00E0B8", score: "#5B8CFF", midnight: "#4A4ADB",
+  protein: "#2EE87A", carbs: "#FFB547", fat: "#B57BFF", fibre: "#FF7A8A", steps: "#22C7F2", water: "#4FB3FF",
+};
+
+const goalNow = () => state.web?.goal || state.summary?.goal || state.profile?.goal || "lose";
+const losing = () => goalNow() === "lose";
+const gaining = () => goalNow() === "gain" || goalNow() === "muscle";
+
+function planNow() {
+  if (state.web?.plan) return state.web.plan;
+  const s = state.summary;
+  return s ? { calories: s.calories, burn: s.burn, deficit: s.deficit, protein: s.protein, carbs: s.carbs, fat: s.fat, fibre: s.fibre } : null;
+}
+
+/** Everything known about a day. Food eaten is live (the backup's diary
+ *  plus food added here); burned, targets and scores are the app's. */
+function figures(day) {
+  const f = state.web?.days?.[dayKey(day)] || null;
+  const log = dayLog(day);
+  const plan = planNow();
+  const entries = entriesOn(day);
+  const n = addUp(entries);
+  const waiting = entries.some(e => e.pending);
+  return {
+    day, entries, n, waiting,
+    eaten: n.kcal,
+    target: f?.t ?? targetOn(day),
+    plannedBurn: f?.pb ?? plan?.burn ?? null,
+    plannedDeficit: f?.pd ?? plan?.deficit ?? null,
+    burned: f?.b ?? (typeof log?.b === "number" ? log.b : null),
+    steps: f?.s ?? (typeof log?.s === "number" && log.s > 0 ? log.s : null),
+    workouts: f?.w ?? (log?.wl || []),
+    effort: f?.ef ?? null,
+    nutrition: waiting ? null : f?.nu ?? null,
+    foodScore: waiting ? null : f?.fs ?? null,
+    water: f?.wa ?? 0,
+    waterTarget: f?.wt ?? null,
+    hit: f?.hit ?? null,
+    debt: f?.d ?? null,
+    debtBefore: f?.db ?? null,
+  };
+}
+
+/** Red under half way, orange from 50%, green from 75% (the app's rule). */
+const light = p => (p >= 0.75 ? C.green : p >= 0.5 ? C.orange : C.red);
+
+/** The middle ring, as the app's balanceFor works it out. */
+function balance(f) {
+  const planned = f.plannedDeficit ?? 0, g = goalNow();
+  const goalLabel = g === "lose" ? `Goal ${kcalText(Math.abs(planned))}` : gaining() ? `Goal ${kcalText(Math.abs(planned))} surplus` : "Goal: about even";
+  const title = g === "lose" ? "Deficit" : gaining() ? "Surplus" : "Eaten";
+  if (f.burned === null) return { title, value: null, label: "Not synced", goalLabel, ring: 0, color: TRACK };
+  const b = Math.round(f.burned - f.eaten);
+  const word = b >= 0 ? "deficit" : "surplus";
+  if (g === "lose") {
+    const ring = b <= 0 ? 0 : Math.min(2, b / Math.max(1, planned));
+    return { title, value: Math.abs(b), label: `kcal ${word}`, goalLabel, ring, color: b >= 0 ? light(ring) : C.red };
+  }
+  if (gaining()) {
+    const ring = b >= 0 ? 0 : Math.min(2, -b / Math.max(1, -planned));
+    return { title, value: Math.abs(b), label: `kcal ${word}`, goalLabel, ring, color: b <= 0 ? light(ring) : C.red };
+  }
+  const ring = Math.min(2, f.eaten / Math.max(1, f.target || 1));
+  return { title, value: Math.abs(b), label: b >= 0 ? "kcal under" : "kcal over", goalLabel, ring, color: light(ring) };
+}
+
+/** Eaten ring colour (the app's eatenLight). */
+function eatenColor(f) {
+  if (!f.target) return C.green;
+  const high = losing() ? f.target : gaining() ? f.target + 500 : f.target * 1.1;
+  return f.eaten > high ? C.red : light(f.eaten / Math.max(1, f.target));
+}
+
+const weekStart = d => plusDays(d, -((d.getDay() + 6) % 7));
+
+// ---- drawing ----
+
+/** A ring like the app's: past 100% it goes round again over itself. */
+function ring(progress, color, size, stroke, label) {
+  const r = (size - stroke) / 2, cx = size / 2, c = 2 * Math.PI * r;
+  const first = Math.min(1, Math.max(0, progress)), lap = Math.min(1, Math.max(0, progress - 1));
+  const arc = (p, extra) => s("circle", {
+    class: "ring-arc", cx, cy: cx, r, fill: "none", stroke: color, "stroke-width": stroke, "stroke-linecap": "round",
+    "stroke-dasharray": c, "stroke-dashoffset": c, transform: `rotate(-90 ${cx} ${cx})`, "data-p": p, ...extra,
+  });
+  const svg = s("svg", { width: size, height: size, viewBox: `0 0 ${size} ${size}`, role: "img", "aria-label": label },
+    s("circle", { cx, cy: cx, r, fill: "none", stroke: color === TRACK ? TRACK : color, "stroke-opacity": color === TRACK ? 1 : 0.16, "stroke-width": stroke }),
+    first > 0 ? arc(first) : null,
+    lap > 0 ? arc(lap, { filter: "drop-shadow(0 0 3px rgba(0,0,0,.8))" }) : null);
+  return svg;
+}
+
+function animateRings(root) {
+  requestAnimationFrame(() => root.querySelectorAll(".ring-arc").forEach(a => {
+    const c = Number(a.getAttribute("stroke-dasharray"));
+    a.setAttribute("stroke-dashoffset", c * (1 - Number(a.dataset.p)));
+  }));
+}
+
+/** A ring with its figure in the middle and words under it. */
+function ringTile({ title, value, unit, sub, progress, color, size, stroke, info }) {
+  return h("div", { class: "ring-tile" },
+    h("div", { class: "ring-title" }, title, info ? infoButton(info) : null),
+    h("div", { class: "ring-box", style: `width:${size}px;height:${size}px` },
+      ring(progress, color, size, stroke, `${title}: ${value ?? "not known"}`),
+      h("div", { class: "ring-mid" }, h("b", { style: size < 140 ? "font-size:26px" : null, text: value ?? "–" }), unit ? h("span", { text: unit }) : null)),
+    h("div", { class: "ring-sub", text: sub }));
+}
+
+function infoButton({ title, lines }) {
+  return h("button", { type: "button", class: "info", "aria-label": `About ${title}`, onclick: e => { e.stopPropagation(); explain(title, lines); } }, "i");
+}
+
+function explain(title, lines) {
+  $("info-h").textContent = title;
+  $("info-body").replaceChildren(...lines.map(l => (Array.isArray(l) ? h("ul", {}, l.map(x => h("li", { text: x }))) : h("p", { text: l }))));
+  $("info-dialog").showModal();
+}
+
+function panel(title, sub, ...body) {
+  return h("section", { class: "panel" },
+    h("div", { class: "panel-head" }, h("h2", { text: title }), sub instanceof Node ? sub : h("span", { class: "muted", text: sub || "" })),
+    ...body);
+}
+
+function statRow(items) {
+  return h("dl", { class: "statrow" }, items.map(([k, v, u, cls]) => h("div", {}, h("dt", { text: k }), h("dd", { class: cls || null }, v, u ? h("small", { text: u }) : null))));
+}
+
+function macroBars(n, plan) {
+  return h("div", { class: "macros" }, [["Protein", "protein"], ["Carbs", "carbs"], ["Fat", "fat"], ["Fibre", "fibre"]].map(([label, k]) => {
+    const v = n[k], goal = plan?.[k];
+    const share = goal ? Math.min(1, (v || 0) / goal) : 0;
+    return h("div", {},
+      h("div", { class: "macro-top" }, h("b", {}, h("i", { class: "dot", style: `background:${C[k]}` }), label),
+        h("span", { text: goal ? `${gramText(v || 0)} / ${goal} g` : v === null ? "Not listed" : `${gramText(v)} g` })),
+      h("div", { class: "track" }, h("i", { style: `width:${Math.round(share * 100)}%;background:${C[k]}` })));
+  }));
+}
+
 // ---- dashboard ----
 
+const VIEWS = { home: "Home", nutrition: "Nutrition", progress: "Progress", burn: "Burn it off" };
+
 function render() {
+  const view = VIEWS[state.view] ? state.view : "home";
   const day = state.day, isToday = sameDay(day, today());
   const name = state.profile?.name?.trim();
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  $("hello").textContent = name ? `${hello}, ${name}` : hello;
+  $("hello").textContent = view === "home" ? (name ? `${hello}, ${name}` : hello) : VIEWS[view];
   $("hello-eyebrow").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  document.querySelectorAll("#tabbar [data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === view)));
+  document.title = `${VIEWS[view]} — Defio`;
+
+  const streak = state.web?.streak;
+  const chip = $("streak");
+  chip.hidden = !(streak > 0) || view !== "home";
+  chip.textContent = `🔥 ${streak}`;
+  chip.title = `${streak} day${streak === 1 ? "" : "s"} in a row on target`;
+
+  $("daynav").hidden = !(view === "home" || view === "nutrition");
+  $("weeknav").hidden = view !== "progress";
   $("day-label").textContent = isToday ? "Today" : sameDay(day, plusDays(today(), -1)) ? "Yesterday" : fmtDay(day);
   $("next-day").disabled = isToday;
+  const ws = state.week;
+  $("week-label").textContent = sameDay(ws, weekStart(today())) ? "This week" : sameDay(ws, plusDays(weekStart(today()), -7)) ? "Last week"
+    : `${ws.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${plusDays(ws, 6).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+  $("next-week").disabled = !(ws < weekStart(today()));
+  $("prev-week").disabled = ws <= plusDays(weekStart(today()), -77);
 
   const email = state.user?.email || "";
   $("me-email").textContent = email;
   $("me-name").textContent = name || "Your account";
   const pic = state.user?.user_metadata?.avatar_url;
-  const av = $("avatar");
-  av.replaceChildren(pic && /^https:\/\/lh3\.googleusercontent\.com\//.test(pic)
+  $("avatar").replaceChildren(pic && /^https:\/\/lh3\.googleusercontent\.com\//.test(pic)
     ? h("img", { src: pic, alt: "", referrerpolicy: "no-referrer" })
     : (name || email || "?").trim().charAt(0).toUpperCase());
 
   const sync = $("sync");
   if (state.backupSaved) {
-    sync.textContent = `Phone backup ${ago(state.backupSaved)}`;
+    sync.textContent = `Synced from phone ${ago(state.backupSaved)}`;
     sync.title = state.backupSaved.toLocaleString("en-GB");
     sync.classList.toggle("stale", Date.now() - state.backupSaved > 24 * 3600e3);
-  } else {
-    sync.textContent = "No phone backup yet";
-    sync.classList.add("stale");
-  }
+  } else { sync.textContent = "Waiting for your phone"; sync.classList.add("stale"); }
 
   const notice = $("notice");
   if (!state.backupSaved) {
     notice.hidden = false;
     notice.replaceChildren(h("strong", { text: "Your phone hasn't backed up yet. " }),
-      "Open DEFIO on your phone and go to Settings › Account › Back up now. Your diary and progress then show here. You can already add food below.");
-  } else if (!state.summary) {
+      "Open DEFIO on your phone and go to Settings › Account › Back up now. Your rings, scores and progress then show here. You can already log food.");
+  } else if (!state.web) {
     notice.hidden = false;
     notice.replaceChildren(h("strong", { text: "Update DEFIO on your phone " }),
-      "to see your macro targets and goal here. Everything else is up to date.");
+      "to see your rings, scores and calorie debt here, worked out exactly as in the app.");
   } else notice.hidden = true;
 
-  renderToday(day);
-  renderMacros(day);
-  renderGoal();
-  renderMeals(day);
-  renderWeek(day);
-  renderWeight();
-  renderSteps(day);
+  const box = $("view");
+  box.className = `view view-${view}`;
+  box.replaceChildren(...({ home: homeView, nutrition: nutritionView, progress: progressView, burn: burnView }[view])());
+  animateRings(box);
 }
 
-function renderToday(day) {
-  const entries = entriesOn(day);
-  const eaten = addUp(entries).kcal;
-  const target = targetOn(day);
-  const log = dayLog(day);
-  const burned = typeof log?.b === "number" ? log.b : null;
-  const isToday = sameDay(day, today());
-  $("today-sub").textContent = isToday ? "So far today" : fmtDay(day);
+// ---- Home ----
 
-  const share = target ? eaten / target : 0;
-  const over = target && eaten > target;
-  const size = 168, r = 72, c = 2 * Math.PI * r;
-  const arc = s("circle", {
-    class: "ring-arc", cx: 84, cy: 84, r, fill: "none", stroke: over ? OVER : "url(#ringGrad)", "stroke-width": 12,
-    "stroke-linecap": "round", "stroke-dasharray": c, "stroke-dashoffset": c, transform: "rotate(-90 84 84)",
-  });
-  const svg = s("svg", { width: size, height: size, viewBox: `0 0 ${size} ${size}`, role: "img",
-    "aria-label": target ? `${kcalText(eaten)} of ${kcalText(target)} kcal eaten` : `${kcalText(eaten)} kcal eaten` },
-    s("defs", {}, s("linearGradient", { id: "ringGrad", x1: 0, y1: 1, x2: 1, y2: 0 },
-      s("stop", { offset: 0, "stop-color": "#3FC98E" }), s("stop", { offset: 1, "stop-color": "#C8FF2E" }))),
-    s("circle", { cx: 84, cy: 84, r, fill: "none", stroke: TRACK, "stroke-width": 12 }), arc);
-  const left = target ? target - eaten : null;
-  const mid = h("div", { class: "ring-mid" },
-    h("b", { text: left === null ? kcalText(eaten) : kcalText(Math.abs(left)) }),
-    h("span", { text: left === null ? "kcal eaten" : left >= 0 ? "kcal left" : "kcal over" }));
-  $("ring").replaceChildren(svg, mid);
-  requestAnimationFrame(() => arc.setAttribute("stroke-dashoffset", c * (1 - Math.min(1, share))));
+function homeView() {
+  const f = figures(state.day), plan = planNow();
+  const isToday = sameDay(state.day, today());
+  const bal = balance(f);
+  const burnedP = f.burned === null ? 0 : f.burned / Math.max(1, f.plannedBurn || 1);
+  const soFar = isToday ? " so far" : "";
 
-  const stat = (label, value, unit, cls) => h("div", {}, h("dt", { text: label }), h("dd", { class: cls || null }, value, unit ? h("small", { text: unit }) : null));
-  const deficit = burned !== null && eaten > 0 ? burned - eaten : null;
-  const steps = typeof log?.s === "number" ? log.s : null;
-  $("today-stats").replaceChildren(
-    stat("Eaten", kcalText(eaten), "kcal"),
-    stat("Target", target ? kcalText(target) : "–", target ? "kcal" : ""),
-    stat("Burned", burned !== null ? kcalText(burned) : "–", burned !== null ? "kcal" : ""),
-    stat(deficit !== null && deficit < 0 ? "Surplus" : "Deficit", deficit !== null ? kcalText(Math.abs(deficit)) : "–", deficit !== null ? "kcal" : "", deficit === null ? null : state.summary?.goal === "lose" || !state.summary ? (deficit >= 0 ? "good" : "warn") : null),
-    stat("Steps", steps !== null ? steps.toLocaleString("en-GB") : "–"),
-    stat("Foods", String(entries.length)),
-  );
+  const rings = h("section", { class: "panel panel-hero" },
+    h("div", { class: "panel-head" }, h("h2", { text: isToday ? "Today" : fmtDay(state.day) }),
+      h("span", { class: "muted", text: f.burned === null ? "Burned not synced yet" : isToday ? "Updates each time your phone backs up" : "Whole day" })),
+    h("div", { class: "rings" },
+      ringTile({ title: "Burned", value: f.burned === null ? null : kcalText(f.burned), unit: "kcal", size: 150, stroke: 13,
+        sub: f.burned === null ? "Not synced" : `of ${kcalText(f.plannedBurn || 0)}`, progress: burnedP, color: f.burned === null ? TRACK : light(burnedP),
+        info: { title: "Burned", lines: ["Everything your body burned" + soFar + ": resting plus activity, from Samsung Health or your watch through Health Connect.", "The ring fills towards the burn your plan expects for a whole day."] } }),
+      ringTile({ title: bal.title, value: bal.value === null ? null : kcalText(bal.value), unit: bal.value === null ? "" : bal.label, size: 200, stroke: 16,
+        sub: bal.goalLabel, progress: bal.ring, color: bal.color,
+        info: { title: bal.title, lines: [goalNowText(), "Deficit = calories burned − calories eaten.", "During the day it's normal for this ring to be red or low: you keep burning until midnight, and it counts what you've eaten so far."] } }),
+      ringTile({ title: "Eaten", value: kcalText(f.eaten), unit: "kcal", size: 150, stroke: 13,
+        sub: f.target ? `of ${kcalText(f.target)}` : "No target yet", progress: f.target ? Math.min(2, f.eaten / f.target) : 0, color: eatenColor(f),
+        info: { title: "Eaten", lines: ["Food in your diary for this day, including anything added here.", "Green means you're on target. Red means well under, or over the top of your target."] } })),
+    statRow([
+      ["Left to eat", f.target ? kcalText(Math.abs(f.target - f.eaten)) : "–", f.target ? (f.eaten > f.target ? "kcal over" : "kcal") : "", f.target && f.eaten > f.target ? "warn" : null],
+      ["Protein", gramText(f.n.protein ?? 0), plan?.protein ? `/ ${plan.protein} g` : "g"],
+      ["Steps", f.steps ? f.steps.toLocaleString("en-GB") : "–", f.steps && state.web?.stepsGoal ? `/ ${state.web.stepsGoal.toLocaleString("en-GB")}` : ""],
+      ["Water", f.water ? `${(f.water / 1000).toFixed(1)}` : "0", f.waterTarget ? `/ ${(f.waterTarget / 1000).toFixed(1)} L` : "L"],
+    ]));
+
+  const scores = panel("Your scores", isToday ? "Today" : fmtDay(state.day),
+    h("div", { class: "rings two" },
+      scoreTile("Effort", f.effort, 15, effortInfo()),
+      scoreTile("Nutrition", f.nutrition, 10, nutritionInfo(f.waiting), f.waiting ? "Scored after your phone syncs" : null)),
+    scoreAverages());
+
+  const macros = panel("Macros", plan ? "Eaten / target" : "Eaten", macroBars(f.n, plan));
+
+  const left = leftToEatPanel(f);
+  const activity = activityPanel(f);
+  const goal = goalPanel();
+  const week = weekGlance();
+  return [rings, h("div", { class: "grid g3" }, scores, macros, left), h("div", { class: "grid g3" }, activity, week, goal)];
 }
 
-function renderMacros(day) {
-  const sum = addUp(entriesOn(day));
-  const t = state.summary;
-  $("macros-sub").textContent = t ? "Eaten / target" : "Eaten";
-  const rows = [["Protein", "protein"], ["Carbs", "carbs"], ["Fat", "fat"], ["Fibre", "fibre"]].map(([label, k]) => {
-    const v = sum[k], goal = t?.[k];
-    const share = goal ? Math.min(1, (v || 0) / goal) : 0;
-    const over = goal && k !== "protein" && k !== "fibre" && (v || 0) > goal * 1.05;
-    return h("div", {},
-      h("div", { class: "macro-top" }, h("b", { text: label }), h("span", { text: goal ? `${gramText(v || 0)} / ${goal} g` : v === null ? "Not listed" : `${gramText(v)} g` })),
-      h("div", { class: "track" }, h("i", { class: over ? "over" : null, style: `width:${goal ? Math.round(share * 100) : 0}%` })));
-  });
-  $("macros").replaceChildren(...rows);
+/** Averages over the last 7 finished days, under today's scores. */
+function scoreAverages() {
+  const figs = Array.from({ length: 7 }, (_, i) => figures(plusDays(today(), i - 7)));
+  const avg = list => { const k = list.filter(v => v !== null && v !== undefined); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null; };
+  const ef = avg(figs.map(f => f.effort)), nu = avg(figs.map(f => f.nutrition)), fs = avg(figs.map(f => f.foodScore));
+  const one = v => (v === null ? "–" : (Math.round(v * 10) / 10).toFixed(1));
+  return h("div", { class: "kv" },
+    h("div", {}, h("span", { text: "Effort, last 7 days" }), h("span", { text: `${one(ef)} / 15` })),
+    h("div", {}, h("span", { text: "Nutrition, last 7 days" }), h("span", { text: `${one(nu)} / 10` })),
+    h("div", {}, h("span", { text: "Food score, last 7 days" }), h("span", { text: fs === null ? "–" : `${Math.round(fs)} / 100` })));
 }
 
-function renderGoal() {
-  const t = state.summary, p = state.profile;
-  const box = $("goal");
-  if (!p) { $("goal-sub").textContent = ""; box.replaceChildren(h("p", { class: "muted", text: "Your goal shows here once your phone has backed up." })); return; }
-  const goal = t?.goalLabel || { lose: "Lose fat", maintain: "Maintain", muscle: "Build muscle", gain: "Gain mass" }[p.goal] || "Goal";
-  $("goal-sub").textContent = goal;
+function goalNowText() {
+  const p = planNow();
+  if (!p) return "Your plan's daily deficit shows once your phone has backed up.";
+  if (losing()) return `Your plan aims for a deficit of about ${kcalText(p.deficit)} kcal a day.`;
+  if (gaining()) return `Your plan aims for a surplus of about ${kcalText(-p.deficit)} kcal a day.`;
+  return "Your plan aims to keep eaten and burned about even.";
+}
+
+function scoreTile(title, value, max, info, waitingSub) {
+  const p = value === null ? 0 : value / max;
+  return ringTile({ title, value: value === null ? null : value.toFixed(1), unit: `out of ${max}`, size: 132, stroke: 11,
+    sub: value === null ? (title === "Effort" ? "Not synced" : waitingSub || "No food logged") : scoreWord(p), progress: p, color: value === null ? TRACK : p >= 0.9 ? C.midnight : C.score, info });
+}
+
+const scoreWord = p => (p >= 0.9 ? "Outstanding" : p >= 0.75 ? "Great" : p >= 0.6 ? "Good" : "Keep going");
+
+function effortInfo() {
+  return { title: "Effort score", lines: ["Out of 15, from what you did that day:", [
+    "Workout time, harder workouts counting more: up to 9 points (2 hours moderate, 1.5 hours hard or 3 hours easy).",
+    "Different kinds of workout: up to 2 points.",
+    "Active calories: up to 4 points at 800 kcal."]] };
+}
+
+function nutritionInfo(waiting) {
+  return { title: "Nutrition score", lines: ["Out of 10, from what you logged against your plan:", [
+    "Calories on target: 3 points.", "Protein at your target: 2 points.", "Carbs and fat close to target: 1 point each.",
+    "Fibre at your target: 1 point.", "A balanced day (fruit, veg, protein and fibre; less sugar, saturated fat and salt): 2 points."],
+    "Figures a food doesn't list are left out, never counted as 0.",
+    ...(waiting ? ["Food added here is scored once your phone has collected it."] : [])] };
+}
+
+function leftToEatPanel(f) {
+  const debt = losing() ? state.web?.debt ?? null : null;
+  const body = [];
+  if (f.target) {
+    const left = f.target - f.eaten;
+    body.push(h("div", { class: "big-figure" }, h("b", { class: left < 0 ? "warn" : null, text: kcalText(Math.abs(left)) }), h("span", { text: left < 0 ? "kcal over target" : "kcal left to eat" })));
+    body.push(h("div", { class: "track big" }, h("i", { style: `width:${Math.min(100, Math.round(f.eaten / f.target * 100))}%;background:${eatenColor(f)}` })));
+    body.push(h("div", { class: "kv" }, h("div", {}, h("span", { text: "Target" }), h("span", { text: `${kcalText(f.target)} kcal` })),
+      h("div", {}, h("span", { text: "Eaten" }), h("span", { text: `${kcalText(f.eaten)} kcal` })),
+      debt ? h("div", {}, h("span", { text: "Calorie debt" }), h("button", { type: "button", class: "linkish", onclick: () => go("burn"), text: `${kcalText(debt)} kcal ›` })) : null));
+  } else body.push(h("p", { class: "muted", text: "Your target shows once your phone has backed up." }));
+  body.push(h("button", { type: "button", class: "btn primary wide", onclick: () => openAdd(null) }, "+ Log food"));
+  return panel("Left to eat", "", ...body);
+}
+
+function activityPanel(f) {
+  const goal = state.web?.stepsGoal || state.profile?.stepsGoal || 10000;
+  const p = f.steps ? f.steps / goal : 0;
+  const list = f.workouts.map(w => h("div", { class: "workout" },
+    h("span", { class: "wk-emoji", text: workoutEmoji(w.n) }),
+    h("div", { class: "item-main" }, h("div", { class: "item-name", text: w.n }), h("div", { class: "item-sub", text: [`${w.m} min`, w.app ? "In DEFIO" : null].filter(Boolean).join(" · ") })),
+    h("span", { class: "item-kcal", text: w.k ? `${kcalText(w.k)} kcal` : "" })));
+  return panel("Steps and workouts", "",
+    h("div", { class: "steps-row" },
+      ringTile({ title: "Steps", value: f.steps ? f.steps.toLocaleString("en-GB") : null, unit: "", size: 112, stroke: 10, sub: `Goal ${goal.toLocaleString("en-GB")}`, progress: Math.min(2, p), color: f.steps ? C.steps : TRACK }),
+      h("div", { class: "workouts" }, list.length ? list : h("p", { class: "muted", text: "No workouts recorded." }))));
+}
+
+function workoutEmoji(name) {
+  const n = String(name || "").toLowerCase();
+  return /run|jog/.test(n) ? "🏃" : /cycl|bike|spin/.test(n) ? "🚴" : /swim/.test(n) ? "🏊" : /walk|hike/.test(n) ? "🚶" : /yoga|pilates|stretch/.test(n) ? "🧘" : /strength|weight|gym|lift/.test(n) ? "🏋️" : /hiit|circuit|boot/.test(n) ? "⚡" : "💪";
+}
+
+function goalPanel() {
+  const p = state.profile, plan = planNow();
+  if (!p) return panel("Goal", "", h("p", { class: "muted", text: "Your goal shows once your phone has backed up." }));
+  const goalLabel = { lose: "Lose fat", maintain: "Maintain", muscle: "Build muscle", gain: "Gain mass" }[p.goal] || "Goal";
   const ws = weighIns();
   const current = ws.length ? ws[ws.length - 1].kg : p.weightKg;
-  const target = p.targetWeightKg;
   const lines = [];
-  if (p.goal !== "maintain" && target) {
-    const diff = Math.abs(current - target);
-    lines.push(["Target", weightText(target)]);
-    lines.push([p.goal === "lose" ? "To lose" : "To gain", diff < 0.05 ? "Reached" : weightText(diff)]);
-    if (t?.weeksToTarget) {
-      const when = plusDays(today(), t.weeksToTarget * 7);
-      lines.push(["Goal date", when.toLocaleDateString("en-GB", { month: "long", year: "numeric" })]);
-    }
+  let share = null;
+  if (p.goal !== "maintain" && p.targetWeightKg) {
+    const diff = Math.abs(current - p.targetWeightKg);
+    const start = prefJson("goal_start_v1", null);
+    const startKg = typeof start?.kg === "number" ? start.kg : ws.length ? ws[0].kg : null;
+    if (startKg && Math.abs(startKg - p.targetWeightKg) > 0.1) share = Math.max(0, Math.min(1, (startKg - current) / (startKg - p.targetWeightKg)));
+    lines.push(["Target", weightText(p.targetWeightKg)], [p.goal === "lose" ? "To go" : "To build", diff < 0.05 ? "Reached 🎉" : weightText(diff)]);
+    const weeks = state.summary?.weeksToTarget;
+    if (weeks) lines.push(["Goal date", plusDays(today(), weeks * 7).toLocaleDateString("en-GB", { month: "long", year: "numeric" })]);
   }
-  if (t?.calories) lines.push(["Daily target", `${kcalText(t.calories)} kcal`]);
-  const debt = currentDebt();
-  if (p.goal === "lose" && debt !== null) lines.push(["Calorie debt", debt > 0 ? `${kcalText(debt)} kcal` : "None"]);
-  box.replaceChildren(
+  if (plan?.calories) lines.push(["Eat about", `${kcalText(plan.calories)} kcal a day`]);
+  return panel("Goal", goalLabel,
     h("div", { class: "goal-big" }, weightText(current), h("small", { text: "now" })),
-    h("div", { class: "goal-lines" }, ...lines.map(([a, b]) => h("div", {}, h("span", { text: a }), h("span", { text: b })))));
+    share !== null ? h("div", {}, h("div", { class: "track big" }, h("i", { style: `width:${Math.round(share * 100)}%;background:linear-gradient(90deg,${C.green},${C.green2})` })),
+      h("div", { class: "muted small-line", text: `${Math.round(share * 100)}% of the way there` })) : null,
+    h("div", { class: "kv" }, lines.map(([a, b]) => h("div", {}, h("span", { text: a }), h("span", { text: b })))));
 }
 
-function currentDebt() {
-  const ledger = prefJson("calorie_debt_v2", null);
-  if (!ledger || typeof ledger !== "object") return null;
-  const days = Object.keys(ledger).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
-  if (!days.length) return null;
-  const last = ledger[days[days.length - 1]];
-  return typeof last?.x === "number" ? last.x : null;
+/** The last 7 days at a glance: deficit (or surplus) each day. */
+function weekGlance() {
+  const days = Array.from({ length: 7 }, (_, i) => plusDays(today(), i - 7));
+  const rows = days.map(d => {
+    const f = figures(d);
+    const known = f.burned !== null && f.entries.length > 0;
+    const v = known ? Math.round(f.burned - f.eaten) : null;
+    return { d, f, v };
+  });
+  const box = h("div", { class: "chart" });
+  divBars(box, rows.map(r => ({
+    label: r.d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: r.v, ref: r.f.plannedDeficit,
+    tipTitle: fmtDay(r.d), tip: r.v === null ? ["Not enough figures"] : [`${r.v >= 0 ? "Deficit" : "Surplus"} ${kcalText(Math.abs(r.v))} kcal`, `Eaten ${kcalText(r.f.eaten)} · Burned ${kcalText(r.f.burned)}`],
+  })), { label: "Deficit or surplus each day for the last 7 days" });
+  const known = rows.filter(r => r.v !== null);
+  const avg = known.length ? known.reduce((a, r) => a + r.v, 0) / known.length : null;
+  return panel("Last 7 days", h("button", { type: "button", class: "linkish", onclick: () => go("progress"), text: "Progress ›" }),
+    avg === null ? null : h("div", { class: "big-figure compact" }, h("b", { text: kcalText(Math.abs(avg)) }), h("span", { text: `kcal ${avg >= 0 ? "deficit" : "surplus"} a day on average` })),
+    box);
 }
 
-function renderMeals(day) {
+// ---- Nutrition ----
+
+function nutritionView() {
+  const f = figures(state.day), plan = planNow();
+  const score = f.nutrition;
+  const head = h("section", { class: "panel panel-hero nutri" },
+    h("div", { class: "nutri-score" },
+      ringTile({ title: "Nutrition score", value: score === null ? null : score.toFixed(1), unit: "out of 10", size: 170, stroke: 14,
+        sub: score === null ? (f.waiting ? "Scored once your phone collects it" : "No food logged") : scoreWord(score / 10), progress: score === null ? 0 : score / 10,
+        color: score === null ? TRACK : score >= 9 ? C.midnight : C.score, info: nutritionInfo(f.waiting) })),
+    h("div", { class: "nutri-body" },
+      statRow([
+        ["Eaten", kcalText(f.eaten), "kcal"],
+        ["Target", f.target ? kcalText(f.target) : "–", f.target ? "kcal" : ""],
+        [f.target && f.eaten > f.target ? "Over" : "Left", f.target ? kcalText(Math.abs(f.target - f.eaten)) : "–", f.target ? "kcal" : "", f.target && f.eaten > f.target ? "warn" : null],
+        ["Food score", f.foodScore === null ? "–" : String(f.foodScore), f.foodScore === null ? "" : "/ 100"],
+      ]),
+      macroBars(f.n, plan)));
+  const meals = h("section", { class: "panel" },
+    h("div", { class: "panel-head" }, h("h2", { text: "Food diary" }), h("span", { class: "muted", text: f.entries.length ? `${f.entries.length} food${f.entries.length === 1 ? "" : "s"} · ${kcalText(f.eaten)} kcal` : fmtDay(state.day) })),
+    h("div", { class: "meals", id: "meals" }));
+  renderMeals(state.day, meals.querySelector(".meals"));
+  const water = waterPanel(f);
+  const importCard = panel("Bring in your history", "",
+    h("p", { class: "muted", text: "Moving from another app? Import a CSV file from MyFitnessPal, Cronometer or a spreadsheet, and it joins your diary on your phone." }),
+    h("div", { class: "btn-row" }, h("button", { type: "button", class: "btn ghost", onclick: openImport }, "Import CSV"), h("button", { type: "button", class: "btn ghost", onclick: openWeight }, "+ Add weight")));
+  return [head, meals, h("div", { class: "grid g2" }, water, importCard)];
+}
+
+function waterPanel(f) {
+  const t = f.waterTarget, p = t ? f.water / t : 0;
+  const glasses = t ? Math.ceil(t / 250) : 8, full = Math.floor(f.water / 250);
+  return panel("Water", t ? `Target ${(t / 1000).toFixed(1)} L` : "",
+    h("div", { class: "big-figure compact" }, h("b", { text: (f.water / 1000).toFixed(2).replace(/0$/, "") }), h("span", { text: "litres drunk" })),
+    h("div", { class: "glasses" }, Array.from({ length: Math.min(16, glasses) }, (_, i) => h("i", { class: i < full ? "on" : null }))),
+    h("p", { class: "muted small-line", text: p >= 1 ? "Target reached." : "Log water in the app; it shows here after your next sync." }));
+}
+
+// ---- Progress ----
+
+function weekDaysOf(start) { return Array.from({ length: 7 }, (_, i) => plusDays(start, i)); }
+
+function progressView() {
+  const t = today();
+  const days = weekDaysOf(state.week);
+  const done = days.filter(d => d < t);
+  const figs = done.map(figures);
+  const avg = list => { const k = list.filter(v => v !== null && v !== undefined); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null; };
+  const effort = avg(figs.map(f => f.effort)), nutrition = avg(figs.map(f => f.nutrition));
+  const eaten = avg(figs.filter(f => f.entries.length).map(f => f.eaten));
+  const burned = avg(figs.filter(f => f.entries.length).map(f => f.burned));
+  const both = figs.filter(f => f.entries.length && f.burned !== null);
+  const deficit = avg(both.map(f => f.burned - f.eaten));
+  const steps = avg(figs.map(f => f.steps));
+  const one = v => (v === null ? null : Math.round(v * 10) / 10);
+
+  const scores = panel("Average score", done.length ? `${done.length} finished day${done.length === 1 ? "" : "s"}` : "No finished days yet",
+    h("div", { class: "rings three" },
+      scoreTile("Effort", one(effort), 15, effortInfo()),
+      scoreTile("Nutrition", one(nutrition), 10, nutritionInfo(false)),
+      ringTile({ title: "Steps", value: steps === null ? null : Math.round(steps).toLocaleString("en-GB"), unit: "a day", size: 132, stroke: 11,
+        sub: `Goal ${(state.web?.stepsGoal || 10000).toLocaleString("en-GB")}`, progress: steps === null ? 0 : Math.min(2, steps / (state.web?.stepsGoal || 10000)), color: steps === null ? TRACK : C.steps })),
+    h("div", { class: "kv" },
+      h("div", {}, h("span", { text: "Days with food logged" }), h("span", { text: `${figs.filter(f => f.entries.length).length} of ${done.length}` })),
+      h("div", {}, h("span", { text: "Days on target" }), h("span", { text: `${figs.filter(f => f.hit === true).length} of ${done.length}` })),
+      h("div", {}, h("span", { text: "Workouts" }), h("span", { text: `${figs.reduce((a, f) => a + f.workouts.length, 0)}` })),
+      state.web?.streak ? h("div", {}, h("span", { text: "Current streak" }), h("span", { text: `🔥 ${state.web.streak} day${state.web.streak === 1 ? "" : "s"}` })) : null));
+
+  const kg = deficit !== null && both.length >= 3 ? deficit * 7 / 7700 : null;
+  const statsBox = h("div", { class: "chart" });
+  divBars(statsBox, days.map(d => {
+    const f = figures(d);
+    const v = d < t && f.burned !== null && f.entries.length ? Math.round(f.burned - f.eaten) : null;
+    return { label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: v, ref: f.plannedDeficit,
+      tipTitle: fmtDay(d), tip: v === null ? [d >= t ? "Not finished yet" : "Not enough figures"] : [`${v >= 0 ? "Deficit" : "Surplus"} ${kcalText(Math.abs(v))} kcal`, `Eaten ${kcalText(f.eaten)} · Burned ${kcalText(f.burned)}`] };
+  }), { label: "Deficit or surplus each day this week" });
+  const stats = panel("Average stats", "A day, this week",
+    statRow([
+      ["Eaten", eaten === null ? "–" : kcalText(eaten), eaten === null ? "" : "kcal"],
+      ["Burned", burned === null ? "–" : kcalText(burned), burned === null ? "" : "kcal"],
+      [deficit !== null && deficit < 0 ? "Surplus" : "Deficit", deficit === null ? "–" : kcalText(Math.abs(deficit)), deficit === null ? "" : "kcal",
+        deficit === null ? null : (losing() ? deficit >= 0 : gaining() ? deficit <= 0 : true) ? "good" : "warn"],
+      ["Weight", kg === null ? "–" : `${kg >= 0 ? "−" : "+"}${weightText(Math.abs(kg))}`, kg === null ? "" : "/ week"],
+    ]),
+    statsBox,
+    h("p", { class: "muted small-line", text: "Bars: deficit (up) or surplus (down) each finished day. Dashes: your planned deficit." }));
+
+  const calBox = h("div", { class: "chart" });
+  barChart(calBox, days.map(d => {
+    const f = figures(d);
+    return { label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: f.eaten, ref: f.entries.length ? f.target : null,
+      over: f.target && f.eaten > f.target, strong: sameDay(d, t), tipTitle: fmtDay(d),
+      tip: [f.entries.length ? `Eaten ${kcalText(f.eaten)} kcal` : "Nothing logged", f.target ? `Target ${kcalText(f.target)} kcal` : ""].filter(Boolean) };
+  }), { label: "Calories eaten each day this week", empty: "No food logged this week.", axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
+    foot: h("div", { class: "chart-foot" }, h("span", { class: "key" }, h("i", {}), "Daily target"), h("span", {}, "Over target in ", h("b", { text: "red" }))) });
+
+  const stepBox = h("div", { class: "chart" });
+  const goal = state.web?.stepsGoal || 10000;
+  barChart(stepBox, days.map(d => {
+    const f = figures(d);
+    return { label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: f.steps || 0, ref: goal, color: C.steps, strong: sameDay(d, t),
+      tipTitle: fmtDay(d), tip: [f.steps ? `${f.steps.toLocaleString("en-GB")} steps` : "Not synced"] };
+  }), { label: "Steps each day this week", empty: "No steps synced this week.", axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
+    foot: h("div", { class: "chart-foot" }, h("span", { class: "key" }, h("i", {}), `Goal ${goal.toLocaleString("en-GB")}`)) });
+
+  const weightBox = h("div", { class: "chart" });
+  renderWeight(weightBox);
+  const weight = panel("Weight", h("button", { type: "button", class: "btn small ghost", onclick: openWeight }, "+ Add weight"), weightBox);
+
+  return [h("div", { class: "grid g2" }, scores, stats), h("div", { class: "grid g2" }, panel("Calories eaten", "", calBox), panel("Steps", "", stepBox)),
+    h("div", { class: "grid g2" }, weight, goalPanel())];
+}
+
+// ---- Burn it off ----
+
+const BURN_IDEAS = [["🚶", "Brisk walk", 4.3], ["🚴", "Cycling", 8.0], ["🏃", "Running", 8.3], ["🏊", "Swimming", 5.8], ["💃", "Aerobics class", 7.3], ["🪢", "Skipping", 11.8]];
+
+function burnView() {
+  if (!losing()) {
+    return [panel("Burn it off", "", h("p", { class: "lead-text", text: "Calorie debt is for weight-loss goals. With your goal, Progress and Home show how your days add up." }),
+      h("button", { type: "button", class: "btn ghost", onclick: () => go("progress") }, "Open Progress"))];
+  }
+  const debt = state.web?.debt ?? null;
+  const kg = state.profile?.weightKg || 75;
+  const minutes = met => Math.max(5, Math.ceil(debt / ((met - 1) * kg * 3.5 / 200) / 5) * 5);
+  const counter = h("section", { class: "panel panel-hero burn-hero" },
+    h("div", { class: "burn-count" },
+      h("div", { class: "ring-title" }, "Calorie debt", infoButton(debtInfo())),
+      h("div", { class: "debt-figure" }, h("b", { text: debt === null ? "–" : kcalText(debt) }), h("span", { text: "kcal" })),
+      h("p", { class: "muted", text: debt === null ? "Shows once your phone has backed up with DEFIO 1.16 or newer." : debt === 0 ? "No calorie debt. Every planned deficit is on track. 🎉" : "The part of your planned deficit you haven't reached yet, from finished days." })),
+    debt > 0 ? h("div", { class: "burn-ideas" }, h("h3", { text: "Ways to burn it off" }),
+      h("div", { class: "ideas" }, BURN_IDEAS.map(([e, name, met]) => h("div", { class: "idea" }, h("span", { class: "wk-emoji", text: e }), h("b", { text: name }), h("span", { text: `about ${minutes(met)} min` })))),
+      h("p", { class: "muted small-line", text: "Minutes are worked out from your weight, above what you'd burn resting. Spread it over a few days if you like." })) : null);
+
+  const rows = [];
+  for (let i = 7; i >= 1; i--) {
+    const d = plusDays(today(), -i), f = figures(d);
+    if (f.debt === null) { rows.push({ d, change: null, f }); continue; }
+    rows.push({ d, change: f.debt - (f.debtBefore ?? 0), f });
+  }
+  const ledger = panel("Day by day", "Last 7 finished days", h("div", { class: "ledger" }, rows.map(({ d, change, f }) => {
+    const why = !f.entries.length ? "No food logged, so not counted" : f.burned === null ? "Judged by your eating target (no burn synced)" : `Ate ${kcalText(f.eaten)}, burned ${kcalText(f.burned)}`;
+    const word = change === null ? "–" : change > 0 ? `Added ${kcalText(change)}` : change < 0 ? `Paid off ${kcalText(-change)}` : "No change";
+    return h("div", { class: "ledger-row" },
+      h("span", { class: "badge-day", text: d.toLocaleDateString("en-GB", { weekday: "short" }) }),
+      h("div", { class: "item-main" }, h("div", { class: `item-name ${change > 0 ? "warn" : change < 0 ? "good" : ""}`, text: word }), h("div", { class: "item-sub", text: why })),
+      h("span", { class: "item-kcal", text: f.debt === null ? "" : `Debt ${kcalText(f.debt)}` }));
+  })));
+  const how = panel("How calorie debt works", "", h("ul", { class: "how-list" }, debtInfo().lines[1].map(t => h("li", { text: t }))));
+  return [counter, h("div", { class: "grid g2" }, ledger, how)];
+}
+
+function debtInfo() {
+  return { title: "Calorie debt", lines: ["Your week counts, not just your day.", [
+    "Each finished day with food logged, DEFIO compares your real deficit (burned − eaten) with your plan's.",
+    "Falling short adds the difference to your debt. Doing better than planned pays it off.",
+    "Days with no food logged change nothing. The debt never goes below 0 and is capped at 1,000 kcal.",
+    "It changes once a day, after midnight, from your whole day's burn.",
+    "Moving more clears it. Eating less than your target is never needed."]] };
+}
+
+function go(view) {
+  state.view = view;
+  history.replaceState(null, "", `#${view}`);
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderMeals(day, into) {
   const entries = entriesOn(day);
-  const total = addUp(entries).kcal;
-  $("diary-sub").textContent = entries.length ? `${kcalText(total)} kcal · ${fmtDay(day)}` : fmtDay(day);
   const cards = [];
   for (const [meal, label] of MEALS) {
     const list = entries.filter(e => e.meal === meal);
@@ -590,7 +991,7 @@ function renderMeals(day) {
       }) : h("div", { class: "meal-empty", text: "Nothing logged" }),
       h("button", { type: "button", class: "add", onclick: () => openAdd(meal) }, `+ Add to ${label}`)));
   }
-  $("meals").replaceChildren(...cards);
+  into.replaceChildren(...cards);
 }
 
 async function removePending(id) {
@@ -620,86 +1021,72 @@ function niceMax(v) {
   return 10 * p;
 }
 
-/** Bars for one series with a reference mark per bar (the target). */
+const AXIS_FONT = { fill: INK_DIM, "font-size": 10, "font-family": "Inter, sans-serif" };
+
+function barPath(x, y0, y1, bw) {
+  const up = y1 < y0, r = Math.min(4, Math.abs(y0 - y1) / 2, bw / 2);
+  return up
+    ? `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + bw - r} Q${x + bw},${y1} ${x + bw},${y1 + r} V${y0} Z`
+    : `M${x},${y0} V${y1 - r} Q${x},${y1} ${x + r},${y1} H${x + bw - r} Q${x + bw},${y1} ${x + bw},${y1 - r} V${y0} Z`;
+}
+
+function hoverSlot(svg, x, y, w, hgt, d) {
+  const hit = s("rect", { x, y, width: w, height: hgt, fill: "transparent" });
+  hit.addEventListener("mousemove", e => showTip(e, d.tipTitle, d.tip));
+  hit.addEventListener("mouseleave", hideTip);
+  svg.append(hit);
+}
+
+/** Bars for one series, with a dashed target mark per bar. */
 function barChart(box, data, opts) {
   const W = 360, H = 200, L = 40, R = 6, T = 10, B = 26;
-  const hasAny = data.some(d => d.value > 0);
-  if (!hasAny) { box.replaceChildren(h("div", { class: "empty", text: opts.empty })); return; }
+  if (!data.some(d => d.value > 0)) { box.replaceChildren(h("div", { class: "empty", text: opts.empty })); return; }
   const top = niceMax(Math.max(...data.map(d => Math.max(d.value || 0, d.ref || 0))) * 1.08);
   const y = v => T + (H - T - B) * (1 - v / top);
   const slot = (W - L - R) / data.length, bw = Math.min(28, slot * 0.52);
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label });
   for (const f of [0, 0.5, 1]) {
-    const v = top * f;
-    svg.append(s("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: GRID, "stroke-width": 1 }));
-    svg.append(s("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", fill: INK_DIM, "font-size": 10, "font-family": "Inter, sans-serif" }, opts.axis(v)));
+    svg.append(s("line", { x1: L, x2: W - R, y1: y(top * f), y2: y(top * f), stroke: GRID }));
+    svg.append(s("text", { x: L - 8, y: y(top * f) + 4, "text-anchor": "end", ...AXIS_FONT }, opts.axis(top * f)));
   }
   data.forEach((d, i) => {
     const cx = L + slot * i + slot / 2;
-    const v = d.value || 0;
-    if (v > 0) {
-      const x = cx - bw / 2, y0 = y(0), y1 = y(v), r = Math.min(4, (y0 - y1) / 2, bw / 2);
-      const path = `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + bw - r} Q${x + bw},${y1} ${x + bw},${y1 + r} V${y0} Z`;
-      svg.append(s("path", { d: path, fill: d.over ? OVER : ACCENT, opacity: d.dim ? 0.45 : 1 }));
-    }
+    if (d.value > 0) svg.append(s("path", { d: barPath(cx - bw / 2, y(0), y(d.value), bw), fill: d.over ? C.red : d.color || C.green }));
     if (d.ref) svg.append(s("line", { x1: cx - slot * 0.38, x2: cx + slot * 0.38, y1: y(d.ref), y2: y(d.ref), stroke: "#B7BFBA", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
-    svg.append(s("text", { x: cx, y: H - 8, "text-anchor": "middle", fill: d.strong ? "#F2F5F3" : INK_DIM, "font-size": 10.5, "font-weight": d.strong ? 600 : 400, "font-family": "Inter, sans-serif" }, d.label));
-    const hit = s("rect", { x: cx - slot / 2, y: T, width: slot, height: H - T - B + 4, fill: "transparent" });
-    hit.addEventListener("mousemove", e => showTip(e, d.tipTitle, d.tip));
-    hit.addEventListener("mouseleave", hideTip);
-    svg.append(hit);
+    svg.append(s("text", { x: cx, y: H - 8, "text-anchor": "middle", ...AXIS_FONT, "font-size": 10.5, fill: d.strong ? "#F2F5F3" : INK_DIM, "font-weight": d.strong ? 600 : 400 }, d.label));
+    hoverSlot(svg, cx - slot / 2, T, slot, H - T - B + 4, d);
   });
   box.replaceChildren(svg, opts.foot || "");
 }
 
-function renderWeek(day) {
-  const days = Array.from({ length: 7 }, (_, i) => plusDays(day, i - 6));
-  let sum = 0, n = 0;
-  const data = days.map(d => {
-    const entries = entriesOn(d);
-    const eaten = addUp(entries).kcal;
-    const target = targetOn(d);
-    if (entries.length) { sum += eaten; n++; }
-    const log = dayLog(d);
-    const lines = [entries.length ? `Eaten ${kcalText(eaten)} kcal` : "Nothing logged"];
-    if (target) lines.push(`Target ${kcalText(target)} kcal`);
-    if (typeof log?.b === "number") lines.push(`Burned ${kcalText(log.b)} kcal`);
-    return {
-      label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: eaten, ref: entries.length ? target : null,
-      over: target && eaten > target * 1.0, strong: sameDay(d, day), tipTitle: fmtDay(d), tip: lines,
-    };
+/** Bars up for a deficit, down for a surplus, around a zero line. */
+function divBars(box, data, opts) {
+  const W = 360, H = 200, L = 40, R = 6, T = 12, B = 26;
+  const vals = data.flatMap(d => [d.value ?? 0, d.ref ?? 0]);
+  const top = niceMax(Math.max(100, ...vals.map(v => Math.max(0, v))) * 1.1);
+  const bottom = niceMax(Math.max(0, ...vals.map(v => Math.max(0, -v))) * 1.1 || 0);
+  const span = top + (bottom > 1 ? bottom : 0);
+  const y = v => T + (H - T - B) * ((top - v) / span);
+  const slot = (W - L - R) / data.length, bw = Math.min(28, slot * 0.52);
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label });
+  const marks = bottom > 1 ? [top, 0, -bottom] : [top, top / 2, 0];
+  for (const v of marks) {
+    svg.append(s("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? "#3A443F" : GRID }));
+    svg.append(s("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", ...AXIS_FONT }, v === 0 ? "0" : `${v < 0 ? "−" : ""}${Math.abs(v) >= 1000 ? shortNum(Math.abs(v) / 1000) + "k" : Math.round(Math.abs(v))}`));
+  }
+  const good = v => (losing() ? v >= 0 : gaining() ? v <= 0 : true);
+  data.forEach((d, i) => {
+    const cx = L + slot * i + slot / 2;
+    if (d.value !== null && d.value !== 0) svg.append(s("path", { d: barPath(cx - bw / 2, y(0), y(d.value), bw), fill: good(d.value) ? C.green : C.red }));
+    if (d.value === null) svg.append(s("circle", { cx, cy: y(0), r: 2.5, fill: "#3A443F" }));
+    if (d.ref && !gaining()) svg.append(s("line", { x1: cx - slot * 0.38, x2: cx + slot * 0.38, y1: y(d.ref), y2: y(d.ref), stroke: "#B7BFBA", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+    svg.append(s("text", { x: cx, y: H - 8, "text-anchor": "middle", ...AXIS_FONT, "font-size": 10.5 }, d.label));
+    hoverSlot(svg, cx - slot / 2, T, slot, H - T - B + 4, d);
   });
-  $("week-sub").textContent = n ? `Average ${kcalText(sum / n)} kcal` : "";
-  barChart($("week-chart"), data, {
-    label: "Calories eaten each day for the last 7 days", empty: "No food logged in these 7 days yet.",
-    axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
-    foot: h("div", { class: "chart-foot" }, h("span", { class: "key" }, h("i", {}), "Daily target"), h("span", {}, "Over target bars in ", h("b", { text: "coral" }))),
-  });
+  box.replaceChildren(svg);
 }
 
-function renderSteps(day) {
-  const days = Array.from({ length: 7 }, (_, i) => plusDays(day, i - 6));
-  const goal = state.summary?.stepsGoal || state.profile?.stepsGoal || null;
-  let sum = 0, n = 0;
-  const data = days.map(d => {
-    const log = dayLog(d);
-    const v = typeof log?.s === "number" ? log.s : 0;
-    if (v > 0) { sum += v; n++; }
-    return {
-      label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: v, ref: goal, strong: sameDay(d, day),
-      tipTitle: fmtDay(d), tip: [v ? `${v.toLocaleString("en-GB")} steps` : "Not synced", goal ? `Goal ${goal.toLocaleString("en-GB")}` : ""].filter(Boolean),
-    };
-  });
-  $("steps-sub").textContent = n ? `Average ${Math.round(sum / n).toLocaleString("en-GB")}` : "";
-  barChart($("steps-chart"), data, {
-    label: "Steps each day for the last 7 days", empty: "Steps show here once your phone has synced them.",
-    axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
-    foot: goal ? h("div", { class: "chart-foot" }, h("span", { class: "key" }, h("i", {}), `Goal ${goal.toLocaleString("en-GB")} steps`)) : null,
-  });
-}
-
-function renderWeight() {
-  const box = $("weight-chart");
+function renderWeight(box) {
   const from = dayKey(plusDays(today(), -89));
   const pts = weighIns().filter(w => w.day >= from);
   if (pts.length < 2) {
@@ -717,24 +1104,23 @@ function renderWeight() {
   const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Weight from ${weightText(pts[0].kg)} to ${weightText(pts[pts.length - 1].kg)}` });
   svg.append(s("defs", {}, s("linearGradient", { id: "wfill", x1: 0, y1: 0, x2: 0, y2: 1 },
-    s("stop", { offset: 0, "stop-color": ACCENT, "stop-opacity": 0.18 }), s("stop", { offset: 1, "stop-color": ACCENT, "stop-opacity": 0 }))));
+    s("stop", { offset: 0, "stop-color": C.green, "stop-opacity": 0.18 }), s("stop", { offset: 1, "stop-color": C.green, "stop-opacity": 0 }))));
   for (const f of [0, 0.5, 1]) {
     const v = lo + (hi - lo) * f;
     svg.append(s("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: GRID }));
-    svg.append(s("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", fill: INK_DIM, "font-size": 10, "font-family": "Inter, sans-serif" }, shortNum(Math.round(v * 10) / 10)));
+    svg.append(s("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", ...AXIS_FONT }, shortNum(Math.round(v * 10) / 10)));
   }
   const line = pts.map((p, i) => `${i ? "L" : "M"}${x(p.day).toFixed(1)},${y(conv(p.kg)).toFixed(1)}`).join(" ");
   svg.append(s("path", { d: `${line} L${x(pts[pts.length - 1].day)},${H - B} L${x(pts[0].day)},${H - B} Z`, fill: "url(#wfill)" }));
-  svg.append(s("path", { d: line, fill: "none", stroke: ACCENT, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  svg.append(s("path", { d: line, fill: "none", stroke: C.green, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
   const cross = s("line", { y1: T, y2: H - B, stroke: "#B7BFBA", "stroke-width": 1, opacity: 0 });
-  const dot = s("circle", { r: 5, fill: ACCENT, stroke: "#111412", "stroke-width": 2, opacity: 0 });
+  const dot = s("circle", { r: 5, fill: C.green, stroke: "#111412", "stroke-width": 2, opacity: 0 });
   svg.append(cross);
-  for (const p of pts) svg.append(s("circle", { cx: x(p.day), cy: y(conv(p.kg)), r: 3, fill: p.pending ? "#E8B65A" : ACCENT }));
+  for (const p of pts) svg.append(s("circle", { cx: x(p.day), cy: y(conv(p.kg)), r: 3, fill: p.pending ? C.orange : C.green }));
   svg.append(dot);
-  const first = fromKey(pts[0].day), last = fromKey(pts[pts.length - 1].day);
-  const lab = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  svg.append(s("text", { x: L, y: H - 8, fill: INK_DIM, "font-size": 10.5, "font-family": "Inter, sans-serif" }, lab(first)));
-  svg.append(s("text", { x: W - R, y: H - 8, "text-anchor": "end", fill: INK_DIM, "font-size": 10.5, "font-family": "Inter, sans-serif" }, lab(last)));
+  const lab = d => fromKey(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  svg.append(s("text", { x: L, y: H - 8, ...AXIS_FONT, "font-size": 10.5 }, lab(pts[0].day)));
+  svg.append(s("text", { x: W - R, y: H - 8, "text-anchor": "end", ...AXIS_FONT, "font-size": 10.5 }, lab(pts[pts.length - 1].day)));
   const hit = s("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" });
   hit.addEventListener("mousemove", e => {
     const rect = svg.getBoundingClientRect();
@@ -751,7 +1137,7 @@ function renderWeight() {
   const change = pts[pts.length - 1].kg - pts[0].kg;
   box.replaceChildren(svg, h("div", { class: "chart-foot" },
     h("span", {}, "Latest ", h("b", { text: weightText(pts[pts.length - 1].kg) })),
-    h("span", {}, "Change ", h("b", { text: `${change < 0 ? "−" : change > 0 ? "+" : ""}${weightText(Math.abs(change))}` }))));
+    h("span", {}, "90-day change ", h("b", { text: `${change < 0 ? "−" : change > 0 ? "+" : ""}${weightText(Math.abs(change))}` }))));
 }
 
 // ---- dashboard controls ----
@@ -760,6 +1146,14 @@ function wireDashboard() {
   $("prev-day").addEventListener("click", () => { state.day = plusDays(state.day, -1); render(); });
   $("next-day").addEventListener("click", () => { if (!sameDay(state.day, today())) { state.day = plusDays(state.day, 1); render(); } });
   $("day-label").addEventListener("click", () => { state.day = today(); render(); });
+  $("prev-week").addEventListener("click", () => { state.week = plusDays(state.week, -7); render(); });
+  $("next-week").addEventListener("click", () => { if (state.week < weekStart(today())) { state.week = plusDays(state.week, 7); render(); } });
+  document.querySelectorAll("#tabbar [data-view]").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+  window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== state.view) { state.view = v; render(); } });
+  $("streak").addEventListener("click", () => explain("Your streak", [
+    `${state.web?.streak || 0} day${state.web?.streak === 1 ? "" : "s"} in a row on target.`,
+    "A day counts when what you ate is on target for your goal. Today counts once it's on target, and never ends a streak.",
+    "One missed day is forgiven, at most once in 7 days."]));
   const meBtn = $("me-btn"), menu = $("me-menu");
   meBtn.addEventListener("click", e => { e.stopPropagation(); menu.hidden = !menu.hidden; meBtn.setAttribute("aria-expanded", String(!menu.hidden)); });
   document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) { menu.hidden = true; meBtn.setAttribute("aria-expanded", "false"); } });
@@ -767,7 +1161,6 @@ function wireDashboard() {
   $("refresh").addEventListener("click", async () => { menu.hidden = true; await loadData(); render(); toast("Up to date with your phone's latest backup"); });
   $("open-add").addEventListener("click", () => openAdd(null));
   $("open-import").addEventListener("click", openImport);
-  $("open-weight").addEventListener("click", openWeight);
   for (const d of document.querySelectorAll("dialog")) {
     d.addEventListener("click", e => { if (e.target === d) d.close(); });
     d.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => d.close()));

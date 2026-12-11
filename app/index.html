@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css?v=7">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body class="webapp">
 
@@ -75,6 +75,12 @@
     <div class="dash-top-in">
       <a class="brand" href="../" aria-label="Defio home"><span data-logo></span><span>Defio</span></a>
       <span class="badge-premium small">✦ Premium</span>
+      <nav class="tabbar" role="tablist" aria-label="Sections" id="tabbar">
+        <button type="button" role="tab" data-view="progress">Progress</button>
+        <button type="button" role="tab" data-view="burn">Burn it off</button>
+        <button type="button" role="tab" data-view="home">Home</button>
+        <button type="button" role="tab" data-view="nutrition">Nutrition</button>
+      </nav>
       <span class="grow"></span>
       <span class="sync" id="sync" title=""></span>
       <div class="me">
@@ -93,60 +99,29 @@
     <div class="dash-head">
       <div>
         <p class="eyebrow" id="hello-eyebrow">Dashboard</p>
-        <h1 class="dash-title" id="hello"></h1>
+        <h1 class="dash-title"><span id="hello"></span> <button type="button" class="streak-chip" id="streak" hidden></button></h1>
       </div>
       <div class="dash-actions">
-        <div class="daynav" role="group" aria-label="Choose a day">
+        <div class="daynav" role="group" aria-label="Choose a day" id="daynav">
           <button type="button" class="icon-btn" id="prev-day" aria-label="Previous day">‹</button>
           <button type="button" class="day-label" id="day-label"></button>
           <button type="button" class="icon-btn" id="next-day" aria-label="Next day">›</button>
         </div>
+        <div class="weeknav" role="group" aria-label="Choose a week" id="weeknav" hidden>
+          <button type="button" class="icon-btn" id="prev-week" aria-label="Previous week">‹</button>
+          <span class="day-label" id="week-label"></span>
+          <button type="button" class="icon-btn" id="next-week" aria-label="Next week">›</button>
+        </div>
         <button type="button" class="btn ghost" id="open-import">Import CSV</button>
-        <button type="button" class="btn primary" id="open-add">+ Add food</button>
+        <button type="button" class="btn primary" id="open-add">+ Log food</button>
       </div>
     </div>
 
     <div class="notice" id="notice" hidden></div>
 
-    <div class="grid top-grid">
-      <section class="panel today" aria-labelledby="today-h">
-        <div class="panel-head"><h2 id="today-h">Calories</h2><span class="muted" id="today-sub"></span></div>
-        <div class="today-body">
-          <div class="ring-wrap" id="ring"></div>
-          <dl class="stats" id="today-stats"></dl>
-        </div>
-      </section>
-      <section class="panel" aria-labelledby="macros-h">
-        <div class="panel-head"><h2 id="macros-h">Macros</h2><span class="muted" id="macros-sub"></span></div>
-        <div class="macros" id="macros"></div>
-      </section>
-      <section class="panel goal" aria-labelledby="goal-h">
-        <div class="panel-head"><h2 id="goal-h">Goal</h2><span class="muted" id="goal-sub"></span></div>
-        <div id="goal"></div>
-      </section>
-    </div>
+    <div id="view" class="view"></div>
 
-    <section class="panel" aria-labelledby="diary-h">
-      <div class="panel-head"><h2 id="diary-h">Food diary</h2><span class="muted" id="diary-sub"></span></div>
-      <div class="meals" id="meals"></div>
-    </section>
-
-    <div class="grid charts-grid">
-      <section class="panel" aria-labelledby="week-h">
-        <div class="panel-head"><h2 id="week-h">Calories, last 7 days</h2><span class="muted" id="week-sub"></span></div>
-        <div class="chart" id="week-chart"></div>
-      </section>
-      <section class="panel" aria-labelledby="weight-h">
-        <div class="panel-head"><h2 id="weight-h">Weight, last 90 days</h2><button type="button" class="btn small ghost" id="open-weight">+ Add weight</button></div>
-        <div class="chart" id="weight-chart"></div>
-      </section>
-      <section class="panel" aria-labelledby="steps-h">
-        <div class="panel-head"><h2 id="steps-h">Steps, last 7 days</h2><span class="muted" id="steps-sub"></span></div>
-        <div class="chart" id="steps-chart"></div>
-      </section>
-    </div>
-
-    <p class="dash-foot">Your dashboard shows your phone's latest cloud backup. Food and weights you add here go to your phone the next time you open DEFIO there. <a href="../privacy.html">Privacy</a></p>
+    <p class="dash-foot">Figures come from DEFIO on your phone, worked out the same way as in the app, as of its latest cloud backup. Food and weights you add here go to your phone the next time you open DEFIO there. <a href="../privacy.html">Privacy</a></p>
   </main>
 </div>
 
@@ -254,11 +229,19 @@
   </form>
 </dialog>
 
+<dialog id="info-dialog" class="sheet narrow" aria-labelledby="info-h">
+  <div class="sheet-head">
+    <h2 id="info-h">About</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="sheet-body info-body" id="info-body"></div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="tip" id="tip" hidden></div>
 
 <script src="vendor/supabase.js?v=2.120.0"></script>
 <script src="csv.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
