@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://lh3.googleusercontent.com; connect-src https://cycglagonzjqirhbxtbc.supabase.co https://search.openfoodfacts.org https://world.openfoodfacts.org https://api.nal.usda.gov https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://defioapp.com/app/">
+<title>Sign in — Defio</title>
+<meta name="description" content="Defio on the web for Premium members: your dashboard, food diary and imports on a bigger screen.">
+<meta name="theme-color" content="#0A0C0B">
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=7">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body class="webapp">
+
+<template id="logo"><img src="../favicon.svg?v=2" width="36" height="36" alt="" style="border-radius:9px;display:block"></template>
+
+<!-- Loading: shown until the session is checked -->
+<div id="boot" class="boot" aria-live="polite"><div class="spinner" aria-hidden="true"></div><span class="sr">Loading</span></div>
+
+<!-- SIGN IN -->
+<section id="signin" class="auth" hidden>
+  <a class="brand auth-brand" href="../" aria-label="Defio home"><span data-logo></span><span>Defio</span></a>
+  <div class="auth-card">
+    <span class="badge-premium">✦ Premium</span>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in with your DEFIO account to see your dashboard, log food and import your history on a bigger screen.</p>
+
+    <div id="google-wrap" class="google-wrap">
+      <div id="google-btn" class="google-btn"></div>
+    </div>
+    <div class="or" id="or-line"><span>or with email</span></div>
+
+    <form id="email-form" class="auth-form" novalidate>
+      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@email.com"></label>
+      <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" maxlength="200" required placeholder="Your DEFIO password"></label>
+      <button type="submit" class="btn primary wide">Sign in</button>
+      <p class="form-note" role="status"></p>
+    </form>
+    <p class="auth-fine">Forgot your password? Reset it in the app: Settings › Account.</p>
+  </div>
+
+  <div class="auth-new">
+    <div>
+      <strong>New to DEFIO?</strong>
+      <span>Accounts are made in the Android app, where Premium is set up.</span>
+    </div>
+    <a class="btn ghost" data-play href="#">Get the app</a>
+  </div>
+  <p class="auth-legal"><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../feedback.html">Help and feedback</a></p>
+</section>
+
+<!-- A MESSAGE INSTEAD OF THE DASHBOARD (no account, not Premium, problem) -->
+<section id="gate" class="auth" hidden>
+  <a class="brand auth-brand" href="../" aria-label="Defio home"><span data-logo></span><span>Defio</span></a>
+  <div class="auth-card gate-card">
+    <div class="gate-icon" id="gate-icon" aria-hidden="true">✦</div>
+    <h1 class="auth-title" id="gate-title"></h1>
+    <p class="auth-sub" id="gate-text"></p>
+    <div class="gate-steps" id="gate-steps"></div>
+    <a class="btn primary wide play" data-play href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span id="gate-cta">Get DEFIO on Google Play</span></a>
+    <button type="button" class="btn link" id="gate-back">Back to sign in</button>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<div id="dash" hidden>
+  <header class="dash-top">
+    <div class="dash-top-in">
+      <a class="brand" href="../" aria-label="Defio home"><span data-logo></span><span>Defio</span></a>
+      <span class="badge-premium small">✦ Premium</span>
+      <span class="grow"></span>
+      <span class="sync" id="sync" title=""></span>
+      <div class="me">
+        <button type="button" class="me-btn" id="me-btn" aria-haspopup="true" aria-expanded="false"><span class="avatar" id="avatar"></span></button>
+        <div class="menu" id="me-menu" hidden>
+          <div class="menu-head"><strong id="me-name"></strong><span id="me-email"></span></div>
+          <button type="button" id="refresh">Refresh from my phone's backup</button>
+          <a href="../feedback.html">Help and feedback</a>
+          <button type="button" id="signout" class="danger">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash">
+    <div class="dash-head">
+      <div>
+        <p class="eyebrow" id="hello-eyebrow">Dashboard</p>
+        <h1 class="dash-title" id="hello"></h1>
+      </div>
+      <div class="dash-actions">
+        <div class="daynav" role="group" aria-label="Choose a day">
+          <button type="button" class="icon-btn" id="prev-day" aria-label="Previous day">‹</button>
+          <button type="button" class="day-label" id="day-label"></button>
+          <button type="button" class="icon-btn" id="next-day" aria-label="Next day">›</button>
+        </div>
+        <button type="button" class="btn ghost" id="open-import">Import CSV</button>
+        <button type="button" class="btn primary" id="open-add">+ Add food</button>
+      </div>
+    </div>
+
+    <div class="notice" id="notice" hidden></div>
+
+    <div class="grid top-grid">
+      <section class="panel today" aria-labelledby="today-h">
+        <div class="panel-head"><h2 id="today-h">Calories</h2><span class="muted" id="today-sub"></span></div>
+        <div class="today-body">
+          <div class="ring-wrap" id="ring"></div>
+          <dl class="stats" id="today-stats"></dl>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="macros-h">
+        <div class="panel-head"><h2 id="macros-h">Macros</h2><span class="muted" id="macros-sub"></span></div>
+        <div class="macros" id="macros"></div>
+      </section>
+      <section class="panel goal" aria-labelledby="goal-h">
+        <div class="panel-head"><h2 id="goal-h">Goal</h2><span class="muted" id="goal-sub"></span></div>
+        <div id="goal"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="diary-h">
+      <div class="panel-head"><h2 id="diary-h">Food diary</h2><span class="muted" id="diary-sub"></span></div>
+      <div class="meals" id="meals"></div>
+    </section>
+
+    <div class="grid charts-grid">
+      <section class="panel" aria-labelledby="week-h">
+        <div class="panel-head"><h2 id="week-h">Calories, last 7 days</h2><span class="muted" id="week-sub"></span></div>
+        <div class="chart" id="week-chart"></div>
+      </section>
+      <section class="panel" aria-labelledby="weight-h">
+        <div class="panel-head"><h2 id="weight-h">Weight, last 90 days</h2><button type="button" class="btn small ghost" id="open-weight">+ Add weight</button></div>
+        <div class="chart" id="weight-chart"></div>
+      </section>
+      <section class="panel" aria-labelledby="steps-h">
+        <div class="panel-head"><h2 id="steps-h">Steps, last 7 days</h2><span class="muted" id="steps-sub"></span></div>
+        <div class="chart" id="steps-chart"></div>
+      </section>
+    </div>
+
+    <p class="dash-foot">Your dashboard shows your phone's latest cloud backup. Food and weights you add here go to your phone the next time you open DEFIO there. <a href="../privacy.html">Privacy</a></p>
+  </main>
+</div>
+
+<!-- ADD FOOD -->
+<dialog id="add-dialog" class="sheet" aria-labelledby="add-h">
+  <div class="sheet-head">
+    <h2 id="add-h">Add food</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="search" aria-selected="true">Search</button>
+    <button type="button" role="tab" data-tab="mine" aria-selected="false">My foods</button>
+    <button type="button" role="tab" data-tab="recent" aria-selected="false">Recent</button>
+    <button type="button" role="tab" data-tab="quick" aria-selected="false">Quick add</button>
+  </div>
+  <div class="sheet-body">
+    <div data-pane="search">
+      <form id="search-form" class="search" role="search">
+        <input id="search-q" type="search" placeholder="Search foods and brands, e.g. Greek yoghurt" autocomplete="off" maxlength="120">
+        <button type="submit" class="btn primary">Search</button>
+      </form>
+      <p class="muted small-note" id="search-note">Open Food Facts and USDA databases.</p>
+      <ul class="results" id="search-results"></ul>
+    </div>
+    <div data-pane="mine" hidden><input class="filter" id="mine-q" type="search" placeholder="Filter my foods" autocomplete="off"><ul class="results" id="mine-results"></ul></div>
+    <div data-pane="recent" hidden><input class="filter" id="recent-q" type="search" placeholder="Filter recent foods" autocomplete="off"><ul class="results" id="recent-results"></ul></div>
+    <div data-pane="quick" hidden>
+      <form id="quick-form" class="quick">
+        <label class="field wide"><span>Name</span><input name="name" type="text" required maxlength="80" placeholder="e.g. Office birthday cake"></label>
+        <label class="field"><span>Calories (kcal)</span><input name="kcal" type="number" inputmode="decimal" min="0" max="5000" step="any" required></label>
+        <label class="field"><span>Protein (g) <em>optional</em></span><input name="protein" type="number" inputmode="decimal" min="0" max="500" step="any"></label>
+        <label class="field"><span>Carbs (g) <em>optional</em></span><input name="carbs" type="number" inputmode="decimal" min="0" max="1000" step="any"></label>
+        <label class="field"><span>Fat (g) <em>optional</em></span><input name="fat" type="number" inputmode="decimal" min="0" max="500" step="any"></label>
+        <button type="submit" class="btn primary">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Chosen food: amount and meal -->
+  <div class="pick" id="pick" hidden>
+    <button type="button" class="btn link back" id="pick-back">‹ Back to results</button>
+    <div class="pick-title"><h3 id="pick-name"></h3><span class="muted" id="pick-brand"></span></div>
+    <div class="pick-row">
+      <label class="field"><span>Amount</span><input id="pick-count" type="number" inputmode="decimal" min="0" step="any"></label>
+      <label class="field grow"><span>Measure</span><select id="pick-portion"></select></label>
+    </div>
+    <div class="pick-row">
+      <label class="field grow"><span>Meal</span><select id="pick-meal"></select></label>
+      <label class="field grow"><span>Day</span><input id="pick-day" type="date"></label>
+    </div>
+    <div class="pick-sum" id="pick-sum"></div>
+    <p class="muted small-note" id="pick-source"></p>
+    <button type="button" class="btn primary wide" id="pick-add">Add</button>
+    <p class="form-note" id="pick-note" role="status"></p>
+  </div>
+</dialog>
+
+<!-- IMPORT CSV -->
+<dialog id="import-dialog" class="sheet wide-sheet" aria-labelledby="import-h">
+  <div class="sheet-head">
+    <h2 id="import-h">Import a CSV file</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div id="import-start">
+      <label class="drop" id="drop">
+        <input type="file" id="csv-file" accept=".csv,text/csv,.txt,text/plain" class="sr">
+        <span class="drop-icon" aria-hidden="true">⇪</span>
+        <strong>Drop a CSV file here, or choose one</strong>
+        <span class="muted">Food diaries from DEFIO's template, MyFitnessPal, Cronometer and most apps, or a list of weights.</span>
+      </label>
+      <div class="import-help">
+        <div><strong>Food</strong><span class="muted">Columns we read: Date, Meal, Food, Brand, Amount, Unit, Calories, Protein, Carbs, Fat, Fibre, Sugar, Saturated fat, Salt (or Sodium). Only Date and Calories are needed.</span></div>
+        <div><strong>Weights</strong><span class="muted">Columns: Date and Weight (kg or lb in the heading, e.g. "Weight (lb)").</span></div>
+        <button type="button" class="btn ghost small" id="template">Download the template</button>
+      </div>
+    </div>
+    <div id="import-preview" hidden>
+      <div class="import-summary" id="import-summary"></div>
+      <div class="import-options" id="import-options"></div>
+      <div class="table-wrap"><table class="preview" id="import-table"></table></div>
+      <p class="muted small-note" id="import-skipped"></p>
+      <div class="import-actions">
+        <button type="button" class="btn ghost" id="import-again">Choose another file</button>
+        <button type="button" class="btn primary" id="import-go">Import</button>
+      </div>
+      <div class="progress" id="import-progress" hidden><i></i></div>
+      <p class="form-note" id="import-note" role="status"></p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ADD WEIGHT -->
+<dialog id="weight-dialog" class="sheet narrow" aria-labelledby="weight-dh">
+  <div class="sheet-head">
+    <h2 id="weight-dh">Add a weight</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+  </div>
+  <form class="sheet-body quick" id="weight-form">
+    <label class="field"><span id="weight-unit-label">Weight</span><input name="w" type="number" inputmode="decimal" step="any" min="1" required></label>
+    <label class="field" id="weight-lb-field" hidden><span>and pounds</span><input name="lb" type="number" inputmode="decimal" step="any" min="0" max="13.99"></label>
+    <label class="field"><span>Day</span><input name="day" type="date" required></label>
+    <button type="submit" class="btn primary wide">Save weight</button>
+    <p class="form-note" role="status"></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="vendor/supabase.js?v=2.120.0"></script>
+<script src="csv.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

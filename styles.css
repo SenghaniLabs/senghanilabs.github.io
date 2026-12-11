@@ -139,3 +139,8 @@ footer a{color:var(--dim)}footer a:hover{color:var(--text)}
   .center{padding:80px 20px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+
+/* header links (Sign in for Premium members) */
+.top-nav{display:flex;align-items:center;gap:8px}
+.signin{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--soft);text-decoration:none;font-weight:500;font-size:15px;transition:color .2s}
+.signin:hover{color:var(--text)}
