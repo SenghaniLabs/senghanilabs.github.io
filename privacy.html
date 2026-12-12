@@ -27,7 +27,7 @@
 
 <main class="legal">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective date: 12 December 2026</p>
+<p class="meta">Effective date: 12 December 2026 (ads section added for app version 1.18.0)</p>
 
 <p>Defio is made by Dharmesh Senghani, trading as SenghaniLabs, in the United Kingdom ("SenghaniLabs", "we", "us"). We are the data controller for the personal data described in this policy. You can contact us at <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a>.</p>
 
@@ -35,7 +35,7 @@
 <ul>
 <li>Your health and food data is stored on your phone. A Defio account is optional: if you make one, it keeps a private cloud backup of your data that other users can't see.</li>
 <li>The only photo that ever leaves your phone is a meal photo, and only when you use Meal scan. It is used to work out what is on your plate and is never stored.</li>
-<li>We do not sell your data, share it with advertisers, show ads, or use analytics or trackers.</li>
+<li>We do not sell your data, and we never share your food, weight or health data with advertisers. The free version of the app may show ads from Google AdMob; there are no ads on Home, during the free trial or with Premium (see <a href="#ads">Ads in the free version</a>).</li>
 <li>You can delete everything at any time: your account and cloud backups in Settings &gt; Account &gt; Delete account, and the data on your phone by uninstalling the app.</li>
 </ul>
 
@@ -75,6 +75,7 @@
 <h2>Meal scan</h2>
 <p>When you scan a meal, the photo (reduced to about 1,300 pixels on its longest side), and a note if you type one, is sent to Defio's meal scan server, which runs on Cloudflare. The server passes it to Anthropic's Claude API, which names the foods, estimates the amounts and estimates their calories and nutrients. Nothing else about you is sent: not your name, profile, diary, Health Connect data or email.</p>
 <p>To allow each phone a few scans a day, the app creates a random ID for your phone that is not linked to you, and sends it with each scan. The server keeps only a daily count of scans for that ID and for the internet address the scan came from. These counts are deleted after 2 days.</p>
+<p>In the free version, once the day's scans are used up, you can watch a short ad for one more scan (up to 3 a day). Google then tells our meal scan server that the ad was watched, with the same random phone ID; the server keeps only a daily count of these for that ID, deleted after 2 days.</p>
 <p>Neither the app nor our server keeps the meal photo. Anthropic processes it under its commercial terms and privacy policy. Meal scan is optional: you can log food without it.</p>
 
 <h2>Voice</h2>
@@ -90,6 +91,11 @@
 <p>If you send feedback through this website, we collect what you write, the kind of feedback you choose and, only if you give them, the app version, your phone model and your email address. It is processed by our form provider, Formspree, on our behalf, and is read only by the people building Defio. We use it to fix problems and improve the app, and your email address only to reply to you. We delete feedback within 12 months, or sooner if you ask. Our legal basis is our legitimate interest in improving Defio; if you give your email address, we rely on your consent to reply. Please do not include passwords or medical details.</p>
 <p id="analytics">Our website counts visits using Cloudflare Web Analytics, which does not use cookies or collect personal data.</p>
 
+<h2 id="ads">Ads in the free version</h2>
+<p>The free version of the Defio app (no account, or an account after its 14-day free trial, without Premium) may show ads from Google AdMob: one small banner at the bottom of the food diary and the food search, and, only if you choose, a short ad for an extra meal scan. There are no ads on Home, none during the free trial and none with Premium, and no full-screen ads while you log food.</p>
+<p>Depending on your choices, Google AdMob may use your phone's advertising ID, your approximate location from your IP address, and information about your device and how you use the app, to show and measure ads and to prevent fraud. In the UK and EEA you are asked first; if you say no, only non-personalised ads are shown. You can change your choice at any time in the app under Settings &gt; Privacy choices, and you can reset or delete your advertising ID in your phone's settings. Google processes this data as an independent controller under its own <a href="https://policies.google.com/technologies/ads">privacy policy</a>; our legal basis for showing ads is your consent where the law requires it, and otherwise our legitimate interest in keeping the free version free.</p>
+<p>Defio never gives advertisers or the ad system your food, weight, goals, Health Connect data or anything else you keep in the app.</p>
+
 <h2>Why we use your data, and our legal basis</h2>
 <p>We use your data only to provide Defio's features: calculating your targets, showing your deficit, tracking your progress, syncing your activity and recognising meals you scan.</p>
 <p>Because food, weight and activity data can reveal information about your health, we treat it as special category data under UK GDPR. We process it only with your explicit consent, which you give when you set up your profile, when you grant Health Connect permissions each time you choose to scan a meal, and when you make a Defio account (for the cloud backup). Your account itself is provided under our agreement with you. You can withdraw consent at any time by revoking permissions, not using Meal scan, deleting your account, or deleting your data.</p>
@@ -98,10 +104,10 @@
 <p>Defio's use of information received from Health Connect adheres to the Health Connect Permissions policy, including the Limited Use requirements. Health Connect data is used only to show your activity, calories burned, scores and weight inside the app. We do not use it for advertising, we do not sell it, and it is never sent to our meal scan server. It is only sent to your own private cloud backup (stored by Supabase) if you make a Defio account.</p>
 
 <h2>Sharing</h2>
-<p>We do not sell, rent or share your personal data for advertising. We use these service providers only to make the features above work: Open Food Facts and USDA FoodData Central (food lookups), OpenStreetMap (nearby shops, if you allow location), Cloudflare and Anthropic (Meal scan; Cloudflare also counts website visits), Supabase and Resend (your Defio account, cloud backup and sign-in emails), Google (if you sign in with Google), and Formspree (the website waitlist and feedback form). We do not use advertising or third-party tracking.</p>
+<p>We do not sell, rent or share your personal data for advertising. We use these service providers only to make the features above work: Open Food Facts and USDA FoodData Central (food lookups), OpenStreetMap (nearby shops, if you allow location), Cloudflare and Anthropic (Meal scan; Cloudflare also counts website visits), Supabase and Resend (your Defio account, cloud backup and sign-in emails), Google (if you sign in with Google), and Formspree (the website waitlist and feedback form). Google AdMob shows ads in the free version of the app (see <a href="#ads">Ads in the free version</a>); it never receives your app data.</p>
 
 <h2>International transfers</h2>
-<p>Your account and cloud backup are stored in the UK (London). Some other providers, including Cloudflare, Anthropic and Resend, may process data outside the UK, for example in the United States. Where that happens, the transfer is covered by the safeguards in those providers' terms.</p>
+<p>Your account and cloud backup are stored in the UK (London). Some other providers, including Cloudflare, Anthropic, Google (AdMob) and Resend, may process data outside the UK, for example in the United States. Where that happens, the transfer is covered by the safeguards in those providers' terms.</p>
 
 <h2>How long we keep data</h2>
 <p>App data stays on your device until you delete it in the app or uninstall Defio. Uninstalling removes all Defio data from your phone. Your Defio account and its cloud backups (the latest and the one before it) are kept until you delete the account. Meal photos are not kept, and meal scan counts are deleted after 2 days. Data in Health Connect belongs to Health Connect and is not deleted by Defio.</p>
