@@ -56,7 +56,7 @@
 <p>Your account and backup are stored by Supabase, on servers in London (UK), encrypted when sent and stored. Other users can't see your backup. SenghaniLabs only accesses it if you ask us to, for example to help with a problem or a deletion request. We keep your latest backup and the one before it. While you are signed in, the app backs up by itself at most every 6 hours, and when you tap Back up now.</p>
 <p id="web">Defio on the web (Premium members): if you sign in at defioapp.com/app, the website reads your cloud backup to show your dashboard in your browser. Food and weights you add there, or import from a CSV file, wait in your account until Defio on your phone collects them into your diary, and are then deleted from the server. A CSV file is read in your browser, and only the rows you choose to import are sent. Food searches on the website go straight from your browser to Open Food Facts and USDA, with no personal details. The website keeps you signed in using your browser's own storage until you sign out.</p>
 <p>Your email address (and, if you sign in with Google, your name) is used only to sign you in and to send sign-in codes, which are sent through Resend.</p>
-<p id="delete">Delete your account at any time in the app (Settings &gt; Account &gt; Delete account), or by emailing <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a> from your account's email address. We delete it within 30 days and confirm by email. Your account, trial and cloud backups are then deleted for good. Signing out or deleting your account does not remove what is saved on your phone.</p>
+<p id="delete">Delete your account at any time in the app (Settings &gt; Account &gt; Delete account), or by emailing <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a> from your account's email address. We delete it within 30 days and confirm by email. Your account, trial, cloud backups, Defio ID, friends and Social messages are then deleted for good. Signing out or deleting your account does not remove what is saved on your phone.</p>
 <p>Health Connect data in your backup is used only to give it back to you, is never used for advertising, and is never sold or shared.</p>
 
 <h2>When the app uses the internet</h2><p>To look things up, and, if you make an account, to sign in and back up (see above). No health data or personal details are sent with look-ups.</p>
@@ -66,6 +66,7 @@
 <li><strong>Nearby shops and takeaways:</strong> only if you allow location. Your position, rounded to about 1 km, goes to OpenStreetMap (Overpass). Your location is not stored.</li>
 <li><strong>Recipe links:</strong> the app downloads the web page you paste, to read the recipe.</li>
 <li><strong>Meal scan:</strong> only when you use it (see below).</li>
+<li><strong>Updates:</strong> when it opens, the app asks our server which version is the newest, to tell you when an update is available. Nothing about you is sent.</li>
 </ul>
 <p>Like any internet request, these services can see your phone's internet (IP) address. Their own privacy policies apply.</p>
 
@@ -73,9 +74,8 @@
 <p>The camera is used to scan barcodes, to read a nutrition label you photograph, to photograph a meal for Meal scan and, if you choose, to take your avatar photo. Barcodes, label text and faces are recognised on the phone itself (Google ML Kit, which works offline), and those photos are not uploaded. A label photo is deleted as soon as it has been read. Meal photos are the only photos that leave the phone.</p>
 
 <h2>Meal scan</h2>
-<p>When you scan a meal, the photo (reduced to about 1,300 pixels on its longest side), and a note if you type one, is sent to Defio's meal scan server, which runs on Cloudflare. The server passes it to Anthropic's Claude API, which names the foods, estimates the amounts and estimates their calories and nutrients. Nothing else about you is sent: not your name, profile, diary, Health Connect data or email.</p>
+<p>Meal scan is part of Defio Premium and the 14-day free trial. When you scan a meal, the photo (reduced to about 1,300 pixels on its longest side), and a note if you type one, is sent to Defio's meal scan server, which runs on Cloudflare. The server passes it to Anthropic's Claude API, which names the foods, estimates the amounts and estimates their calories and nutrients. Nothing else about you is sent: not your name, profile, diary, Health Connect data or email.</p>
 <p>To allow each phone a few scans a day, the app creates a random ID for your phone that is not linked to you, and sends it with each scan. The server keeps only a daily count of scans for that ID and for the internet address the scan came from. These counts are deleted after 2 days.</p>
-<p>In the free version, once the day's scans are used up, you can watch a short ad for one more scan (up to 3 a day). Google then tells our meal scan server that the ad was watched, with the same random phone ID; the server keeps only a daily count of these for that ID, deleted after 2 days.</p>
 <p>Neither the app nor our server keeps the meal photo. Anthropic processes it under its commercial terms and privacy policy. Meal scan is optional: you can log food without it.</p>
 
 <h2>Voice</h2>
@@ -91,8 +91,19 @@
 <p>If you send feedback through this website, we collect what you write, the kind of feedback you choose and, only if you give them, the app version, your phone model and your email address. It is processed by our form provider, Formspree, on our behalf, and is read only by the people building Defio. We use it to fix problems and improve the app, and your email address only to reply to you. We delete feedback within 12 months, or sooner if you ask. Our legal basis is our legitimate interest in improving Defio; if you give your email address, we rely on your consent to reply. Please do not include passwords or medical details.</p>
 <p id="analytics">Our website counts visits using Cloudflare Web Analytics, which does not use cookies or collect personal data.</p>
 
+<h2 id="social">Defio Social (Premium)</h2>
+<p>Defio Social lets you chat with friends and share foods, meals and recipes with them. It needs a Defio account and is part of Defio Premium and the free trial. If you use it, these are kept with your account by Supabase (servers in London, UK, encrypted when sent and stored):</p>
+<ul>
+<li>Your Defio ID, the name you choose to show and an emoji. Anyone signed in to Defio who types your exact ID can see these three, to send you a friend request. Nobody can browse or search a list of members.</li>
+<li>Your friend requests, friends and the people you block.</li>
+<li>Your messages, and the foods, meals and recipes you send in them (their names, amounts and nutrition figures). Only you and the friend you sent them to can read them. You can unsend a message you sent.</li>
+<li>The stats you choose in Social &gt; What friends can see, such as your streak, medals, average scores, steps and workouts, days on target, average deficit and how far along your goal you are (as a percentage). Only friends you have accepted can see them. Your weight, food diary, body figures and calorie targets are never shared, unless you send a meal yourself.</li>
+<li>Reports you send about another member. SenghaniLabs reads reports to keep Social safe, and may look at the reported messages to do so.</li>
+</ul>
+<p>Messages can only be sent between friends who have both agreed, and a blocked person can no longer message you, see your stats or add you. Removing a friend or deleting your account removes this for good; deleting your account also deletes the messages you sent.</p>
+
 <h2 id="ads">Ads in the free version</h2>
-<p>The free version of the Defio app (no account, or an account after its 14-day free trial, without Premium) may show ads from Google AdMob: one small banner at the bottom of the food diary and the food search, and, only if you choose, a short ad for an extra meal scan. There are no ads on Home, none during the free trial and none with Premium, and no full-screen ads while you log food.</p>
+<p>The free version of the Defio app (no account, or an account after its 14-day free trial, without Premium) may show ads from Google AdMob: one small banner at the bottom of the food diary and the food search. There are no ads on Home, none during the free trial and none with Premium, and no full-screen ads.</p>
 <p>Depending on your choices, Google AdMob may use your phone's advertising ID, your approximate location from your IP address, and information about your device and how you use the app, to show and measure ads and to prevent fraud. In the UK and EEA you are asked first; if you say no, only non-personalised ads are shown. You can change your choice at any time in the app under Settings &gt; Privacy choices, and you can reset or delete your advertising ID in your phone's settings. Google processes this data as an independent controller under its own <a href="https://policies.google.com/technologies/ads">privacy policy</a>; our legal basis for showing ads is your consent where the law requires it, and otherwise our legitimate interest in keeping the free version free.</p>
 <p>Defio never gives advertisers or the ad system your food, weight, goals, Health Connect data or anything else you keep in the app.</p>
 
