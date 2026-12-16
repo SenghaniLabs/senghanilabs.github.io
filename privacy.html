@@ -27,10 +27,10 @@
 
 <main class="legal">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective date: 16 December 2026 (app version 1.24.1)</p>
+<p class="meta">Effective date: 16 December 2026 (app version 1.24.2)</p>
 
 <h2 id="who">Who we are</h2>
-<p>DEFIO is made by Dharmesh Senghani, trading as SenghaniLabs, a sole trader in the United Kingdom ("SenghaniLabs", "we", "us"). We are the data controller for the personal data described here. Contact: <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a>, or SenghaniLabs, 53 Radley Gardens, Kenton, HA3 9NZ, United Kingdom.</p>
+<p>DEFIO is made by Dharmesh Senghani, trading as SenghaniLabs, a sole trader in the United Kingdom ("SenghaniLabs", "we", "us"). We are the data controller for the personal data described here. Contact: <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a>, or SenghaniLabs, 53 Radley Gardens, Kenton, HA3 9NZ, United Kingdom. SenghaniLabs is registered with the UK Information Commissioner's Office (ICO), registration number ZC329891.</p>
 
 <h2>The short version</h2>
 <ul>
@@ -90,6 +90,7 @@
 <h2 id="meal-scan">Meal scan</h2>
 <p>Meal scan is part of DEFIO Premium and the 14-day free trial, and is optional: you can always log food without it. When you scan a meal, the photo (about 950 by 1270 pixels), and a note if you type or say one, is sent to DEFIO's meal scan server, which runs on Cloudflare. The server passes it to Anthropic's Claude API, which names the foods, estimates the amounts and where each one is in the photo, and estimates their calories and nutrients. Nothing else about you is sent: not your name, profile, diary, health data or email. The app logs these estimates, marked "≈", and offers matching foods from the food databases (and your own foods) if you want to swap.</p>
 <p>To allow each phone a fair number of scans a day, the app makes a random id for your phone (not linked to your name or account) and sends it with each scan. The server keeps only a count of scans for that id, and for the internet address the scan came from, for each day; the counts are deleted after 2 days. The id is not put in backup files.</p>
+<p>Meal scan is only for the free trial and Premium, so the server checks this before each scan. The app sends your DEFIO sign-in with the photo; the server asks Supabase who you are and whether your trial is running, and, if it isn't, asks RevenueCat whether you have Premium. It keeps only the yes or no, for up to 15 minutes, so it doesn't have to ask again for every scan.</p>
 <p>Neither the app nor our server keeps the meal photo: a camera photo's file is deleted once it is read, the photo is gone from the app when you leave the scan page, and the server does not store it. The server keeps the answer (the list of foods and amounts, not the photo) for 7 days, filed under a fingerprint of the photo that cannot be turned back into the photo, so that scanning the same photo again gives the same answer without using a scan. Anthropic processes the photo for us as our service provider under its commercial terms, and may keep it for a limited time under its own retention policy (for example, for safety checks).</p>
 
 <h2 id="premium">DEFIO Premium and payments</h2>
@@ -104,7 +105,7 @@
 <li>Groups you make or are added to: the group's name and emoji, who is in it, when each member last read it, and its messages. Only the people in a group can see it. Only friends can be added; anyone can leave a group, and the person who made it can rename it and take people out.</li>
 <li>Your messages, and the foods, meals and recipes you send in them (their names, amounts and nutrition figures). One-to-one messages can be read only by you and the friend you sent them to; group messages only by the group's members. You can unsend a message you sent.</li>
 <li>The stats you choose in Social &gt; What friends can see, such as your streak, medals, average scores, steps and workouts, days on target, average deficit and how far along your goal you are (as a percentage). Only friends you have accepted can see them. Your weight, food diary, body figures and calorie targets are never shared, unless you send a meal yourself.</li>
-<li>Reports you send about another member, with the reported message. SenghaniLabs reads reports to keep Social safe, may look at the reported messages to do so, and may remove content or close accounts that break our Terms of Use. We keep a report only as long as we need it to deal with it, or until either account is deleted.</li>
+<li>Reports you send about another member, with the reported message. SenghaniLabs reads reports to keep Social safe, may look at the reported messages to do so, and may remove content or close accounts that break our Terms of Use. Once we have dealt with a report, it is deleted automatically 30 days later; reports are never kept for more than a year, and are deleted sooner if either account is deleted.</li>
 </ul>
 <p>New messages and friend requests can show as notifications on your phone while DEFIO is open or running in the background. They are made by the app on your phone; nothing extra is sent anywhere for them, and you can turn them off in your phone's settings. Messages can only be sent between friends who have both agreed, and a blocked person can no longer message you, see your stats or add you. Removing a friend stops them seeing your stats and messaging you.</p>
 <p>Please don't send anyone's private information, including health details, in Social that they haven't agreed to share. What you send can be read by the people you send it to.</p>
@@ -155,7 +156,7 @@
 <li>Your account, cloud backups (the latest and the one before it), Social profile, friends and messages: until you delete them or your account. Deleting a message or a friend takes effect at once.</li>
 <li>Food and weights added on the web: until your phone collects them, then deleted.</li>
 <li>Meal photos: not kept. Meal scan answers: 7 days. Meal scan counts: 2 days.</li>
-<li>Reports: as long as we need them to deal with them, or until either account is deleted.</li>
+<li>Reports: deleted automatically 30 days after we have dealt with them, and never kept for more than a year.</li>
 <li>Emails you send us: as long as we need them to help you, and no longer than 2 years.</li>
 <li>Data in Health Connect belongs to Health Connect and is not deleted by DEFIO.</li>
 </ul>
