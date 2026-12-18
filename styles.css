@@ -146,14 +146,8 @@ footer a{color:var(--dim)}footer a:hover{color:var(--text)}
 .signin:hover{color:var(--text)}
 
 /* brand (rebrand 18 Dec 2026: green d in a blue time ring, night blue) */
-.brand-icon{display:block;border-radius:10px}
-.hero-logo{position:relative;isolation:isolate;width:min(100%,460px);margin:0 0 36px calc(min(100%,460px) * -.053)}
-.hero-logo img{position:relative;display:block;width:100%;height:auto;animation:logo-in .9s cubic-bezier(.2,.8,.2,1) both,logo-bright 2.6s ease-in-out .5s both}
-.hero-logo::before{content:"";position:absolute;inset:-14% -8%;z-index:-1;pointer-events:none;
-  background:radial-gradient(closest-side at 24% 52%,rgba(63,168,255,.26),transparent),radial-gradient(closest-side at 64% 54%,rgba(168,234,34,.18),transparent);
-  filter:blur(26px);opacity:.7;animation:logo-pulse 2.6s ease-in-out .5s both}
+.brand-logo{display:block;width:220px;height:auto;margin:-10px 0 -10px -12px;animation:logo-in .9s cubic-bezier(.2,.8,.2,1) both,logo-bright 2.6s ease-in-out .5s both}
 @keyframes logo-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-@keyframes logo-bright{0%,100%{filter:none}45%{filter:brightness(1.15)}}
-@keyframes logo-pulse{0%{opacity:.35;transform:scale(.94)}45%{opacity:1;transform:scale(1.05)}100%{opacity:.7;transform:none}}
-@media (prefers-reduced-motion:reduce){.hero-logo img,.hero-logo::before{animation:none}}
-@media (max-width:640px){.hero-logo{width:min(100%,340px);margin:0 0 28px calc(min(100%,340px) * -.053)}}
+@keyframes logo-bright{0%,100%{filter:none}45%{filter:brightness(1.2)}}
+@media (prefers-reduced-motion:reduce){.brand-logo{animation:none}}
+@media (max-width:640px){.top{padding-top:20px;padding-bottom:12px}.brand-logo{width:170px;margin:-8px 0 -8px -9px}}

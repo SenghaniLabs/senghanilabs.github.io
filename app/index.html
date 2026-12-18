@@ -23,19 +23,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=8">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="../styles.css?v=9">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body class="webapp">
 
-<template id="logo"><img class="brand-icon" src="../favicon.svg?v=3" width="36" height="36" alt=""></template>
+<template id="logo"><img class="brand-logo" src="../defio-lockup.svg?v=1" width="647" height="304" alt="Defio"></template>
 
 <!-- Loading: shown until the session is checked -->
 <div id="boot" class="boot" aria-live="polite"><div class="spinner" aria-hidden="true"></div><span class="sr">Loading</span></div>
 
 <!-- SIGN IN -->
 <section id="signin" class="auth" hidden>
-  <a class="brand auth-brand" href="../" aria-label="Defio home"><span data-logo></span><span>Defio</span></a>
+  <a class="brand auth-brand" href="../" aria-label="Defio home"><span data-logo></span></a>
   <div class="auth-card">
     <span class="badge-premium">✦ Premium</span>
     <h1 class="auth-title">Welcome back</h1>
@@ -67,7 +67,7 @@
 
 <!-- A MESSAGE INSTEAD OF THE DASHBOARD (no account, not Premium, problem) -->
 <section id="gate" class="auth" hidden>
-  <a class="brand auth-brand" href="../" aria-label="Defio home"><span data-logo></span><span>Defio</span></a>
+  <a class="brand auth-brand" href="../" aria-label="Defio home"><span data-logo></span></a>
   <div class="auth-card gate-card">
     <div class="gate-icon" id="gate-icon" aria-hidden="true">✦</div>
     <h1 class="auth-title" id="gate-title"></h1>
@@ -82,7 +82,7 @@
 <div id="dash" hidden>
   <header class="dash-top">
     <div class="dash-top-in">
-      <a class="brand" href="../" aria-label="Defio home"><span data-logo></span><span>Defio</span></a>
+      <a class="brand" href="../" aria-label="Defio home"><span data-logo></span></a>
       <span class="badge-premium small">✦ Premium</span>
       <nav class="tabbar" role="tablist" aria-label="Sections" id="tabbar">
         <button type="button" role="tab" data-view="progress">Progress</button>
