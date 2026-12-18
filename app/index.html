@@ -3,23 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://lh3.googleusercontent.com; connect-src https://cloudflareinsights.com https://cycglagonzjqirhbxtbc.supabase.co https://search.openfoodfacts.org https://world.openfoodfacts.org https://api.nal.usda.gov https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://lh3.googleusercontent.com; connect-src https://cloudflareinsights.com https://cycglagonzjqirhbxtbc.supabase.co https://search.openfoodfacts.org https://world.openfoodfacts.org https://api.nal.usda.gov https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://defioapp.com/app/">
 <title>Sign in — Defio</title>
 <meta name="description" content="Defio on the web for Premium members: your dashboard, food diary and imports on a bigger screen.">
-<meta name="theme-color" content="#0A0C0B">
-<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<meta name="theme-color" content="#04070D">
+<meta property="og:image" content="https://defioapp.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The DEFIO logo: a green d inside a blue clock ring, then efio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://defioapp.com/og.png">
+<link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="../favicon.png?v=1" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../icons/Icon-192.png?v=1">
+<link rel="manifest" href="../site.webmanifest?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=7">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="../styles.css?v=8">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body class="webapp">
 
-<template id="logo"><img src="../favicon.svg?v=2" width="36" height="36" alt="" style="border-radius:9px;display:block"></template>
+<template id="logo"><img class="brand-icon" src="../favicon.svg?v=3" width="36" height="36" alt=""></template>
 
 <!-- Loading: shown until the session is checked -->
 <div id="boot" class="boot" aria-live="polite"><div class="spinner" aria-hidden="true"></div><span class="sr">Loading</span></div>
@@ -241,8 +250,8 @@
 <div class="tip" id="tip" hidden></div>
 
 <script src="vendor/supabase.js?v=2.120.0"></script>
-<script src="csv.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="csv.js?v=2"></script>
+<script src="app.js?v=4"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "81a68753b0b44584b166899beeaaaef8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
