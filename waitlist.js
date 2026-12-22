@@ -23,7 +23,7 @@ document.querySelectorAll("form[data-waitlist]").forEach(form => {
   const done = () => {
     form.reset();
     note.className = "note ok";
-    note.textContent = "You're on the list. We'll email you when Defio is ready.";
+    note.textContent = "You're on the list. We'll email you when DEFIO is ready.";
     btn.disabled = true;
     btn.textContent = "You're in";
   };

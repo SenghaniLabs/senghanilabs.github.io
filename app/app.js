@@ -1,4 +1,4 @@
-// Defio on the web, for Premium members: sign in, dashboard, add food,
+// DEFIO on the web, for Premium members: sign in, dashboard, add food,
 // import CSV files. Reads the phone's cloud backup (read only) and puts
 // anything added here in the account's web inbox, which the phone collects
 // into the food diary (health_app: lib/web_inbox.dart, supabase/web_app.sql).
@@ -100,7 +100,7 @@ const state = {
 
 function show(view) {
   for (const id of ["boot", "signin", "gate", "dash"]) $(id).hidden = id !== view;
-  document.title = view === "dash" ? "Dashboard — Defio" : "Sign in — Defio";
+  document.title = view === "dash" ? "Dashboard — DEFIO" : "Sign in — DEFIO";
   window.scrollTo(0, 0);
 }
 
@@ -392,7 +392,7 @@ function targetOn(day) {
   const t = prefJson("day_targets_v1", {})[dayKey(day)];
   if (typeof t === "number") return t;
   if (t && typeof t.c === "number") return t.c;
-  return state.summary?.calories ?? null;
+  return planNow()?.calories ?? null;
 }
 
 function dayLog(day) { return prefJson("day_log_v1", {})[dayKey(day)] || null; }
@@ -604,7 +604,7 @@ function render() {
   $("hello").textContent = view === "home" ? (name ? `${hello}, ${name}` : hello) : VIEWS[view];
   $("hello-eyebrow").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   document.querySelectorAll("#tabbar [data-view]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === view)));
-  document.title = `${VIEWS[view]} — Defio`;
+  document.title = `${VIEWS[view]} — DEFIO`;
 
   const streak = state.web?.streak;
   const chip = $("streak");
@@ -667,7 +667,7 @@ function homeView() {
     h("div", { class: "rings" },
       ringTile({ title: "Burned", value: f.burned === null ? null : kcalText(f.burned), unit: "kcal", size: 150, stroke: 13,
         sub: f.burned === null ? "Not synced" : `of ${kcalText(f.plannedBurn || 0)}`, progress: burnedP, color: f.burned === null ? TRACK : light(burnedP),
-        info: { title: "Burned", lines: ["Everything your body burned" + soFar + ": resting plus activity, from Samsung Health or your watch through Health Connect.", "The ring fills towards the burn your plan expects for a whole day."] } }),
+        info: { title: "Burned", lines: ["Everything your body burned" + soFar + ": resting plus activity, from your phone, watch or fitness app through Health Connect.", "The ring fills towards the burn your plan expects for a whole day."] } }),
       ringTile({ title: bal.title, value: bal.value === null ? null : kcalText(bal.value), unit: bal.value === null ? "" : bal.label, size: 200, stroke: 16,
         sub: bal.goalLabel, progress: bal.ring, color: bal.color,
         info: { title: bal.title, lines: [goalNowText(), "Deficit = calories burned − calories eaten.", "During the day it's normal for this ring to be red or low: you keep burning until midnight, and it counts what you've eaten so far."] } }),

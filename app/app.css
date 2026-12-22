@@ -267,7 +267,7 @@ table.preview{width:100%;border-collapse:collapse;font-size:13px}
 .rings{display:flex;justify-content:space-around;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .rings.two,.rings.three{align-items:flex-start}
 .ring-tile{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;text-align:center}
-.ring-title{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+.ring-title{display:flex;min-height:20px;align-items:center;gap:8px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
 .ring-box{position:relative;flex:none}
 .ring-box svg{display:block;width:100%;height:100%}
 .ring-mid span{text-transform:none;letter-spacing:0;font-size:12px;max-width:80%}
@@ -345,6 +345,7 @@ table.preview{width:100%;border-collapse:collapse;font-size:13px}
   .panel-hero.nutri{grid-template-columns:1fr;gap:20px;justify-items:center}.nutri-body{width:100%}
 }
 @media (max-width:560px){
+  #open-add{flex:1 1 100%}
   .rings{justify-content:center}
   .ideas{grid-template-columns:1fr 1fr}
   .debt-figure b{font-size:56px}
@@ -354,8 +355,8 @@ table.preview{width:100%;border-collapse:collapse;font-size:13px}
 @media (max-width:560px){
   .panel-hero .rings{flex-wrap:nowrap;gap:6px;justify-content:space-between}
   .panel-hero .rings .ring-tile{gap:8px}
-  .panel-hero .rings .ring-box{width:96px!important;height:96px!important}
-  .panel-hero .rings .ring-tile:nth-child(2) .ring-box{width:132px!important;height:132px!important}
+  .panel-hero .rings .ring-box{width:min(96px,21vw)!important;height:min(96px,21vw)!important}
+  .panel-hero .rings .ring-tile:nth-child(2) .ring-box{width:min(132px,28.5vw)!important;height:min(132px,28.5vw)!important}
   .panel-hero .rings .ring-mid b{font-size:20px!important}
   .panel-hero .rings .ring-tile:nth-child(2) .ring-mid b{font-size:28px!important}
   .panel-hero .rings .ring-mid span{font-size:10px;margin-top:3px}

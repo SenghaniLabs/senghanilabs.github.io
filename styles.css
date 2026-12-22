@@ -60,6 +60,7 @@ h1 .quiet{color:#98A4B4}
 .fb textarea{resize:vertical;min-height:170px}
 .fb input::placeholder,.fb textarea::placeholder{color:#6B788C}
 .fb input:focus,.fb textarea:focus{outline:none;border-color:var(--accent)}
+.fb input.sr{width:1px;height:1px;min-height:0;padding:0;border:0}
 .fb small{margin-top:8px;font-size:13px;color:var(--dim)}
 .fb .count{align-self:flex-end}
 .fb .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
@@ -103,6 +104,7 @@ h2{margin:0;font-family:var(--display);font-weight:600;font-size:44px;line-heigh
 .card:hover{border-color:#2F4466;transform:translateY(-2px)}
 .card h3{margin:24px 0 10px;font-size:20px;font-weight:600}
 .card p,.body{margin:0;font-size:16px;line-height:1.6;color:var(--muted)}
+.cards-note{margin:28px 0 0;font-size:15px;line-height:1.6;color:var(--dim)}
 /* what's in it: the ingredients check */
 .inside{display:flex;flex-wrap:wrap;align-items:center;gap:64px}
 .inside-copy{flex:1 1 420px;min-width:0}
@@ -172,3 +174,4 @@ footer a{color:var(--dim)}footer a:hover{color:var(--text)}
 @keyframes logo-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.brand-logo{animation:none}}
 @media (max-width:640px){.top{padding-top:20px;padding-bottom:12px}.brand-logo{width:170px;margin:-8px 0 -8px -9px}}
+@media (max-width:480px){.top{flex-wrap:nowrap;gap:8px}.top .brand-logo{width:134px;margin:-6px 0 -6px -7px}.top-nav{gap:2px}.signin{padding:0 10px;white-space:nowrap}.pill{padding:0 15px;font-size:14px;white-space:nowrap}}
