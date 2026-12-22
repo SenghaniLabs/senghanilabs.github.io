@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css?v=10">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body class="webapp">
 
@@ -116,10 +116,10 @@
           <button type="button" class="day-label" id="day-label"></button>
           <button type="button" class="icon-btn" id="next-day" aria-label="Next day">›</button>
         </div>
-        <div class="weeknav" role="group" aria-label="Choose a week" id="weeknav" hidden>
-          <button type="button" class="icon-btn" id="prev-week" aria-label="Previous week">‹</button>
+        <div class="weeknav" role="group" aria-label="Choose 7 days" id="weeknav" hidden>
+          <button type="button" class="icon-btn" id="prev-week" aria-label="7 days earlier">‹</button>
           <span class="day-label" id="week-label"></span>
-          <button type="button" class="icon-btn" id="next-week" aria-label="Next week">›</button>
+          <button type="button" class="icon-btn" id="next-week" aria-label="7 days later">›</button>
         </div>
         <button type="button" class="btn ghost" id="open-import">Import CSV</button>
         <button type="button" class="btn primary" id="open-add">+ Log food</button>
@@ -251,7 +251,7 @@
 
 <script src="vendor/supabase.js?v=2.120.0"></script>
 <script src="csv.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "81a68753b0b44584b166899beeaaaef8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

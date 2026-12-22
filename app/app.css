@@ -322,6 +322,16 @@ table.preview{width:100%;border-collapse:collapse;font-size:13px}
 .ledger-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #14213A}
 .ledger-row:first-child{border-top:none}
 .badge-day{width:46px;flex:none;text-align:center;padding:6px 0;border-radius:10px;background:var(--field);font:600 13px var(--display);color:var(--soft)}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:6px}
+.strip-day{text-align:center;font:600 12px var(--body);color:var(--soft);min-width:0}
+.strip-day.none{color:var(--dim);font-weight:400}
+.strip-day.none b{color:var(--dim)}
+.strip-box{position:relative;height:72px;margin:6px 0;border-radius:12px;overflow:hidden;background:var(--field);display:flex;align-items:center;justify-content:center}
+.strip-box i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(255,165,58,.55),rgba(255,165,58,.2))}
+.strip-box b{position:relative;color:var(--text);font:700 clamp(12px,2.6vw,17px) var(--display);font-variant-numeric:tabular-nums}
+.strip-box.next{box-shadow:inset 0 0 0 1.6px #FFA53A}
+.strip-next{margin:14px 0 0;font-size:14px;color:var(--text)}
+.ledger .item-sub{white-space:normal}
 .item-name.good{color:var(--accent)}.item-name.warn{color:#FF7A7E}
 .how-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--soft);font-size:14px;line-height:1.55}
 @media (max-width:1100px){.tabbar{margin-left:8px}.tabbar button{padding:8px 11px}}

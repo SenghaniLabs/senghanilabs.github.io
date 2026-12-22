@@ -95,7 +95,7 @@ const state = {
   units: ["kg", "cm", "km"],
   web: null,
   view: ["home", "nutrition", "progress", "burn"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home",
-  week: null,
+  back: 0, // Progress: 0 is the last 7 days, 1 the 7 before those
 };
 
 function show(view) {
@@ -351,7 +351,6 @@ async function loadData() {
   state.profile = prefJson("profile", null);
   state.summary = prefJson("web_summary_v1", null);
   state.web = prefJson("web_days_v1", null);
-  if (!state.week) state.week = weekStart(today());
   const units = pref("units_v1");
   if (Array.isArray(units) && units.length === 3) state.units = units;
 }
@@ -473,6 +472,8 @@ function figures(day) {
     hit: f?.hit ?? null,
     debt: f?.d ?? null,
     debtBefore: f?.db ?? null,
+    dropped: f?.dr ?? 0,
+    fromBank: f?.fb ?? 0,
   };
 }
 
@@ -506,7 +507,24 @@ function eatenColor(f) {
   return f.eaten > high ? C.red : light(f.eaten / Math.max(1, f.target));
 }
 
-const weekStart = d => plusDays(d, -((d.getDay() + 6) % 7));
+/** The 7 finished days before today, oldest first, or `back` times 7 days
+ *  earlier (the app's rollingWeek). */
+const rollingWeek = (back = 0) => Array.from({ length: 7 }, (_, i) => plusDays(today(), i - 7 - 7 * back));
+const spanText = days => [days[0], days[6]].map(d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" })).join(" – ");
+
+/** What each day still has to pay, oldest first. A day counts for 7 days,
+ *  then drops off, even when the phone hasn't been opened since. Null
+ *  until the phone has backed up with DEFIO 1.31 or newer. */
+function openDebt() {
+  if (!state.web?.open) return null;
+  const from = dayKey(plusDays(today(), -7));
+  return Object.entries(state.web.open).filter(([k, v]) => k >= from && v > 0).sort(([a], [b]) => (a < b ? -1 : 1));
+}
+
+function debtNow() {
+  const open = openDebt();
+  return open ? open.reduce((a, [, v]) => a + v, 0) : state.web?.debt ?? null;
+}
 
 // ---- drawing ----
 
@@ -598,11 +616,9 @@ function render() {
   $("weeknav").hidden = view !== "progress";
   $("day-label").textContent = isToday ? "Today" : sameDay(day, plusDays(today(), -1)) ? "Yesterday" : fmtDay(day);
   $("next-day").disabled = isToday;
-  const ws = state.week;
-  $("week-label").textContent = sameDay(ws, weekStart(today())) ? "This week" : sameDay(ws, plusDays(weekStart(today()), -7)) ? "Last week"
-    : `${ws.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} – ${plusDays(ws, 6).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
-  $("next-week").disabled = !(ws < weekStart(today()));
-  $("prev-week").disabled = ws <= plusDays(weekStart(today()), -77);
+  $("week-label").textContent = state.back ? spanText(rollingWeek(state.back)) : "Last 7 days";
+  $("next-week").disabled = state.back === 0;
+  $("prev-week").disabled = state.back >= 11;
 
   const email = state.user?.email || "";
   $("me-email").textContent = email;
@@ -682,7 +698,7 @@ function homeView() {
 
 /** Averages over the last 7 finished days, under today's scores. */
 function scoreAverages() {
-  const figs = Array.from({ length: 7 }, (_, i) => figures(plusDays(today(), i - 7)));
+  const figs = rollingWeek().map(figures);
   const avg = list => { const k = list.filter(v => v !== null && v !== undefined); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null; };
   const ef = avg(figs.map(f => f.effort)), nu = avg(figs.map(f => f.nutrition)), fs = avg(figs.map(f => f.foodScore));
   const one = v => (v === null ? "–" : (Math.round(v * 10) / 10).toFixed(1));
@@ -724,7 +740,7 @@ function nutritionInfo(waiting) {
 }
 
 function leftToEatPanel(f) {
-  const debt = losing() ? state.web?.debt ?? null : null;
+  const debt = losing() ? debtNow() : null;
   const body = [];
   if (f.target) {
     const left = f.target - f.eaten;
@@ -842,13 +858,10 @@ function waterPanel(f) {
 
 // ---- Progress ----
 
-function weekDaysOf(start) { return Array.from({ length: 7 }, (_, i) => plusDays(start, i)); }
-
+/** Seven finished days: today joins tomorrow, like the app. */
 function progressView() {
-  const t = today();
-  const days = weekDaysOf(state.week);
-  const done = days.filter(d => d < t);
-  const figs = done.map(figures);
+  const days = rollingWeek(state.back);
+  const figs = days.map(figures);
   const avg = list => { const k = list.filter(v => v !== null && v !== undefined); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null; };
   const effort = avg(figs.map(f => f.effort)), nutrition = avg(figs.map(f => f.nutrition));
   const eaten = avg(figs.filter(f => f.entries.length).map(f => f.eaten));
@@ -858,15 +871,15 @@ function progressView() {
   const steps = avg(figs.map(f => f.steps));
   const one = v => (v === null ? null : Math.round(v * 10) / 10);
 
-  const scores = panel("Average score", done.length ? `${done.length} finished day${done.length === 1 ? "" : "s"}` : "No finished days yet",
+  const scores = panel("Average score", spanText(days),
     h("div", { class: "rings three" },
       scoreTile("Effort", one(effort), 15, effortInfo()),
       scoreTile("Nutrition", one(nutrition), 10, nutritionInfo(false)),
       ringTile({ title: "Steps", value: steps === null ? null : Math.round(steps).toLocaleString("en-GB"), unit: "a day", size: 132, stroke: 11,
         sub: `Goal ${(state.web?.stepsGoal || 10000).toLocaleString("en-GB")}`, progress: steps === null ? 0 : Math.min(2, steps / (state.web?.stepsGoal || 10000)), color: steps === null ? TRACK : C.steps })),
     h("div", { class: "kv" },
-      h("div", {}, h("span", { text: "Days with food logged" }), h("span", { text: `${figs.filter(f => f.entries.length).length} of ${done.length}` })),
-      h("div", {}, h("span", { text: "Days on target" }), h("span", { text: `${figs.filter(f => f.hit === true).length} of ${done.length}` })),
+      h("div", {}, h("span", { text: "Days with food logged" }), h("span", { text: `${figs.filter(f => f.entries.length).length} of 7` })),
+      h("div", {}, h("span", { text: "Days on target" }), h("span", { text: `${figs.filter(f => f.hit === true).length} of 7` })),
       h("div", {}, h("span", { text: "Workouts" }), h("span", { text: `${figs.reduce((a, f) => a + f.workouts.length, 0)}` })),
       state.web?.streak ? h("div", {}, h("span", { text: "Current streak" }), h("span", { text: `🔥 ${state.web.streak} day${state.web.streak === 1 ? "" : "s"}` })) : null));
 
@@ -874,11 +887,11 @@ function progressView() {
   const statsBox = h("div", { class: "chart" });
   divBars(statsBox, days.map(d => {
     const f = figures(d);
-    const v = d < t && f.burned !== null && f.entries.length ? Math.round(f.burned - f.eaten) : null;
+    const v = f.burned !== null && f.entries.length ? Math.round(f.burned - f.eaten) : null;
     return { label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: v, ref: f.plannedDeficit,
-      tipTitle: fmtDay(d), tip: v === null ? [d >= t ? "Not finished yet" : "Not enough figures"] : [`${v >= 0 ? "Deficit" : "Surplus"} ${kcalText(Math.abs(v))} kcal`, `Eaten ${kcalText(f.eaten)} · Burned ${kcalText(f.burned)}`] };
-  }), { label: "Deficit or surplus each day this week" });
-  const stats = panel("Average stats", "A day, this week",
+      tipTitle: fmtDay(d), tip: v === null ? ["Not enough figures"] : [`${v >= 0 ? "Deficit" : "Surplus"} ${kcalText(Math.abs(v))} kcal`, `Eaten ${kcalText(f.eaten)} · Burned ${kcalText(f.burned)}`] };
+  }), { label: "Deficit or surplus on each of these 7 days" });
+  const stats = panel("Average stats", "A day, over these 7 days",
     statRow([
       ["Eaten", eaten === null ? "–" : kcalText(eaten), eaten === null ? "" : "kcal"],
       ["Burned", burned === null ? "–" : kcalText(burned), burned === null ? "" : "kcal"],
@@ -893,18 +906,18 @@ function progressView() {
   barChart(calBox, days.map(d => {
     const f = figures(d);
     return { label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: f.eaten, ref: f.entries.length ? f.target : null,
-      over: f.target && f.eaten > f.target, strong: sameDay(d, t), tipTitle: fmtDay(d),
+      over: f.target && f.eaten > f.target, tipTitle: fmtDay(d),
       tip: [f.entries.length ? `Eaten ${kcalText(f.eaten)} kcal` : "Nothing logged", f.target ? `Target ${kcalText(f.target)} kcal` : ""].filter(Boolean) };
-  }), { label: "Calories eaten each day this week", empty: "No food logged this week.", axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
+  }), { label: "Calories eaten on each of these 7 days", empty: "No food logged in these 7 days.", axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
     foot: h("div", { class: "chart-foot" }, h("span", { class: "key" }, h("i", {}), "Daily target"), h("span", {}, "Over target in ", h("b", { text: "red" }))) });
 
   const stepBox = h("div", { class: "chart" });
   const goal = state.web?.stepsGoal || 10000;
   barChart(stepBox, days.map(d => {
     const f = figures(d);
-    return { label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: f.steps || 0, ref: goal, color: C.steps, strong: sameDay(d, t),
+    return { label: d.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 3), value: f.steps || 0, ref: goal, color: C.steps,
       tipTitle: fmtDay(d), tip: [f.steps ? `${f.steps.toLocaleString("en-GB")} steps` : "Not synced"] };
-  }), { label: "Steps each day this week", empty: "No steps synced this week.", axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
+  }), { label: "Steps on each of these 7 days", empty: "No steps synced in these 7 days.", axis: v => (v >= 1000 ? `${shortNum(v / 1000)}k` : String(Math.round(v))),
     foot: h("div", { class: "chart-foot" }, h("span", { class: "key" }, h("i", {}), `Goal ${goal.toLocaleString("en-GB")}`)) });
 
   const weightBox = h("div", { class: "chart" });
@@ -924,7 +937,8 @@ function burnView() {
     return [panel("Burn it off", "", h("p", { class: "lead-text", text: "Calorie debt is for weight-loss goals. With your goal, Progress and Home show how your days add up." }),
       h("button", { type: "button", class: "btn ghost", onclick: () => go("progress") }, "Open Progress"))];
   }
-  const debt = state.web?.debt ?? null;
+  const debt = debtNow();
+  const open = openDebt();
   const kg = state.profile?.weightKg || 75;
   const minutes = met => Math.max(5, Math.ceil(debt / ((met - 1) * kg * 3.5 / 200) / 5) * 5);
   const counter = h("section", { class: "panel panel-hero burn-hero" },
@@ -936,28 +950,53 @@ function burnView() {
       h("div", { class: "ideas" }, BURN_IDEAS.map(([e, name, met]) => h("div", { class: "idea" }, h("span", { class: "wk-emoji", text: e }), h("b", { text: name }), h("span", { text: `about ${minutes(met)} min` })))),
       h("p", { class: "muted small-line", text: "Minutes are worked out from your weight, above what you'd burn resting. Spread it over a few days if you like." })) : null);
 
-  const rows = [];
-  for (let i = 7; i >= 1; i--) {
-    const d = plusDays(today(), -i), f = figures(d);
-    if (f.debt === null) { rows.push({ d, change: null, f }); continue; }
-    rows.push({ d, change: f.debt - (f.debtBefore ?? 0), f });
-  }
+  const made = debt > 0 && open ? debtStrip(open) : null;
+  const rows = rollingWeek().map(d => {
+    const f = figures(d);
+    return { d, change: f.debt === null ? null : f.debt - (f.debtBefore ?? 0), f };
+  });
   const ledger = panel("Day by day", "Last 7 finished days", h("div", { class: "ledger" }, rows.map(({ d, change, f }) => {
     const why = !f.entries.length ? "No food logged, so not counted" : f.burned === null ? "Judged by your eating target (no burn synced)" : `Ate ${kcalText(f.eaten)}, burned ${kcalText(f.burned)}`;
     const word = change === null ? "–" : change > 0 ? `Added ${kcalText(change)}` : change < 0 ? `Paid off ${kcalText(-change)}` : "No change";
+    const left = open?.find(([k]) => k === dayKey(d))?.[1] || 0;
+    const more = [
+      f.dropped ? `${kcalText(f.dropped)} from before dropped off after 7 days` : null,
+      f.fromBank ? `${kcalText(f.fromBank)} paid by your calorie bank` : null,
+      left ? `${kcalText(left)} still to pay, counts until ${fmtDay(plusDays(d, 7))}` : null,
+    ].filter(Boolean);
     return h("div", { class: "ledger-row" },
       h("span", { class: "badge-day", text: d.toLocaleDateString("en-GB", { weekday: "short" }) }),
-      h("div", { class: "item-main" }, h("div", { class: `item-name ${change > 0 ? "warn" : change < 0 ? "good" : ""}`, text: word }), h("div", { class: "item-sub", text: why })),
+      h("div", { class: "item-main" }, h("div", { class: `item-name ${change > 0 ? "warn" : change < 0 ? "good" : ""}`, text: word }),
+        [why, ...more].map(t => h("div", { class: "item-sub", text: t }))),
       h("span", { class: "item-kcal", text: f.debt === null ? "" : `Debt ${kcalText(f.debt)}` }));
   })));
   const how = panel("How calorie debt works", "", h("ul", { class: "how-list" }, debtInfo().lines[1].map(t => h("li", { text: t }))));
-  return [counter, h("div", { class: "grid g2" }, ledger, how)];
+  return [counter, made, h("div", { class: "grid g2" }, ledger, how)].filter(Boolean);
+}
+
+/** The rolling 7 days at a glance, like the app's SevenDayStrip: a tile a
+ *  day with what it still has to pay, and which drops off next. */
+function debtStrip(open) {
+  const by = Object.fromEntries(open), most = Math.max(...open.map(([, v]) => v));
+  const [first, kcal] = open[0], last = plusDays(fromKey(first), 7);
+  const what = `${fromKey(first).toLocaleDateString("en-GB", { weekday: "long" })}'s ${kcalText(kcal)} kcal`;
+  return panel("What your debt is made of", "Each day counts for 7 days, the oldest paid off first",
+    h("div", { class: "week-strip" }, rollingWeek().map(d => {
+      const k = dayKey(d), v = by[k] || 0;
+      return h("div", { class: `strip-day${v ? "" : " none"}`, role: "img", "aria-label": `${fmtDay(d)}: ${kcalText(v)} kcal` },
+        h("span", { text: d.toLocaleDateString("en-GB", { weekday: "short" }) }),
+        h("div", { class: `strip-box${k === first ? " next" : ""}` },
+          v ? h("i", { style: `height:${Math.round(16 + 84 * v / most)}%` }) : null, h("b", { text: v ? kcalText(v) : "–" })),
+        h("span", { text: d.getDate() }));
+    })),
+    h("p", { class: "strip-next" }, "⏳ ", sameDay(last, today()) ? `${what} drops off tonight if it is not paid.` : `Next to drop off: ${what}, after ${fmtDay(last)}.`));
 }
 
 function debtInfo() {
   return { title: "Calorie debt", lines: ["Your week counts, not just your day.", [
     "Each finished day with food logged, DEFIO compares your real deficit (burned − eaten) with your plan's.",
-    "Falling short adds the difference to your debt. Doing better than planned pays it off.",
+    "Falling short adds the difference to your debt. Doing better than planned pays it off, the oldest day first.",
+    "What a day adds counts for 7 days. Anything not paid off by then drops off by itself.",
     "Days with no food logged change nothing. The debt never goes below 0 and is capped at 1,000 kcal.",
     "It changes once a day, after midnight, from your whole day's burn.",
     "Moving more clears it. Eating less than your target is never needed."]] };
@@ -1146,8 +1185,8 @@ function wireDashboard() {
   $("prev-day").addEventListener("click", () => { state.day = plusDays(state.day, -1); render(); });
   $("next-day").addEventListener("click", () => { if (!sameDay(state.day, today())) { state.day = plusDays(state.day, 1); render(); } });
   $("day-label").addEventListener("click", () => { state.day = today(); render(); });
-  $("prev-week").addEventListener("click", () => { state.week = plusDays(state.week, -7); render(); });
-  $("next-week").addEventListener("click", () => { if (state.week < weekStart(today())) { state.week = plusDays(state.week, 7); render(); } });
+  $("prev-week").addEventListener("click", () => { state.back = Math.min(11, state.back + 1); render(); });
+  $("next-week").addEventListener("click", () => { state.back = Math.max(0, state.back - 1); render(); });
   document.querySelectorAll("#tabbar [data-view]").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
   window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== state.view) { state.view = v; render(); } });
   $("streak").addEventListener("click", () => explain("Your streak", [
