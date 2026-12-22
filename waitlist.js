@@ -17,13 +17,14 @@ let sent = 0;
 document.querySelectorAll("form[data-waitlist]").forEach(form => {
   const note = form.nextElementSibling;
   const btn = form.querySelector("button");
+  const label = btn.textContent;
   const email = form.querySelector('input[type="email"]');
   const trap = form.querySelector('input[name="_gotcha"]');
 
   const done = () => {
     form.reset();
     note.className = "note ok";
-    note.textContent = "You're on the list. We'll email you when DEFIO is ready.";
+    note.textContent = "You're on the list. We'll write once, when it's ready.";
     btn.disabled = true;
     btn.textContent = "You're in";
   };
@@ -57,7 +58,7 @@ document.querySelectorAll("form[data-waitlist]").forEach(form => {
       note.className = "note err";
       note.textContent = "Something went wrong. Please try again in a moment.";
       btn.disabled = false;
-      btn.textContent = "Get early access";
+      btn.textContent = label;
     }
   });
 });

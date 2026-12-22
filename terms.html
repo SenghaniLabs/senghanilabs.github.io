@@ -9,12 +9,12 @@
 <title>Terms of Use — DEFIO</title>
 <meta name="description" content="The terms for using the DEFIO app and DEFIO Premium.">
 <meta name="theme-color" content="#04070D">
-<meta property="og:image" content="https://defioapp.com/og.png">
+<meta property="og:image" content="https://defioapp.com/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The DEFIO logo: a green d inside a blue clock ring, then efio">
+<meta property="og:image:alt" content="The DEFIO app’s home screen beside the words: Know your deficit. Reach your goal.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://defioapp.com/og.png">
+<meta name="twitter:image" content="https://defioapp.com/og.png?v=2">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="favicon.png?v=1" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/Icon-192.png?v=1">
@@ -22,18 +22,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
 
-<header class="wrap top">
-  <a class="brand" href="./" aria-label="DEFIO home">
-    <img class="brand-logo" src="defio-lockup.svg?v=2" width="647" height="304" alt="DEFIO">
-  </a>
-  <nav class="top-nav"><a class="signin" href="app/">Sign in</a><a class="pill" href="./#join">Join the waitlist</a></nav>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="bar stuck">
+  <div class="wrap bar-in">
+    <a class="brand" href="./" aria-label="DEFIO home"><img src="defio-lockup.svg?v=2" width="647" height="304" alt="DEFIO"></a>
+    <nav class="bar-links" aria-label="Main">
+      <a href="./#week">How it works</a>
+      <a href="./#scan">Meal scan</a>
+      <a href="./#premium">Premium</a>
+      <a href="./#questions">Questions</a>
+    </nav>
+    <div class="bar-end">
+      <a class="signin" href="app/">Sign in</a>
+      <a class="btn small" href="get/">Download</a>
+    </div>
+  </div>
 </header>
 
-<main class="legal">
+<main class="text" id="main">
 <h1>Terms of Use</h1>
 <p class="meta">Effective date: 16 December 2026</p>
 
@@ -125,9 +136,10 @@
 <p class="trader">SenghaniLabs · <a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a> · 53 Radley Gardens, Kenton, HA3 9NZ, United Kingdom</p>
 </main>
 
-<footer class="wrap">
-  <span>© 2026 SenghaniLabs</span>
-  <nav><a href="app/">Sign in</a><a href="./">Home</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a></nav>
+<footer>
+  <div class="wrap">
+    <div class="foot"><span>© 2026 SenghaniLabs</span><nav aria-label="More"><a href="app/">Sign in</a><a href="feedback.html">Send feedback</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a></nav></div>
+  </div>
 </footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "81a68753b0b44584b166899beeaaaef8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

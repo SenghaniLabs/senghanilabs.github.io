@@ -3,161 +3,411 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src https://cloudflareinsights.com https://formspree.io; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src 'self'; connect-src https://cloudflareinsights.com https://formspree.io; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://defioapp.com/">
-<title>DEFIO — Know your deficit. Reach your goal.</title>
-<meta name="description" content="DEFIO is the calorie tracker that judges your week, not your day. Go over? Burn it off or balance it out. Built for Android and plant-based eaters. Join the waitlist.">
+<title>DEFIO: the calorie and macro tracker that counts your week, not just your day</title>
+<meta name="description" content="Know your deficit. Reach your goal. DEFIO tracks calories, macros and activity over your last 7 days, turns a heavy night into a simple plan, and reads your meal from a photo. Free on Android, with 14 days of Premium included.">
 <meta name="theme-color" content="#04070D">
-<meta property="og:image" content="https://defioapp.com/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The DEFIO logo: a green d inside a blue clock ring, then efio">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://defioapp.com/og.png">
-<meta property="og:title" content="DEFIO — Know your deficit. Reach your goal.">
-<meta property="og:description" content="Have the takeaway. Burn it off or balance it out. Still hit your goal. Join the waitlist.">
+<meta property="og:title" content="DEFIO: know your deficit, reach your goal">
+<meta property="og:description" content="The calorie and macro tracker that counts your week, not just your day. Free on Android, with 14 days of Premium included.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://defioapp.com/">
+<meta property="og:image" content="https://defioapp.com/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The DEFIO app’s home screen beside the words: Know your deficit. Reach your goal.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://defioapp.com/og.png?v=2">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="favicon.png?v=1" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/Icon-192.png?v=1">
 <link rel="manifest" href="site.webmanifest?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=12">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="shots/home.webp?v=1" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="site.css?v=1">
+<script src="home.js?v=1" defer></script>
+<script src="waitlist.js?v=4" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the page</a>
 
-<header class="wrap top">
-  <a class="brand" href="./" aria-label="DEFIO home">
-    <img class="brand-logo" src="defio-lockup.svg?v=2" width="647" height="304" alt="DEFIO">
-  </a>
-  <nav class="top-nav"><a class="signin" href="app/">Sign in</a><a class="pill" href="https://play.google.com/apps/testing/com.senghanilabs.health">Download Beta</a></nav>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="./" aria-label="DEFIO home"><img src="defio-lockup.svg?v=2" width="647" height="304" alt="DEFIO"></a>
+    <nav class="bar-links" aria-label="On this page">
+      <a href="#week">How it works</a>
+      <a href="#scan">Meal scan</a>
+      <a href="#premium">Premium</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <div class="bar-end">
+      <a class="signin" href="app/">Sign in</a>
+      <a class="btn small" href="https://play.google.com/apps/testing/com.senghanilabs.health" data-apple="Waitlist">Download</a>
+    </div>
+  </div>
 </header>
 
-<main>
-<section class="wrap hero">
-  <div class="hero-copy">
-    <p class="eyebrow">Beta now open on Android</p>
-    <h1>Know your deficit.<br><span class="quiet">Reach your goal.</span></h1>
-    <p style="margin:24px 0 0;font-family:var(--display);font-weight:600;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;color:var(--accent)">Your week counts. Not just your day.</p>
-    <p class="lead" style="margin-top:20px">Have the takeaway. Burn it off or balance it out, and still hit your goal. DEFIO tracks your calories, protein and activity across the whole week, with scores and streaks that keep you going.</p>
-    <a class="download" href="https://play.google.com/apps/testing/com.senghanilabs.health"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Download Beta</a>
-    <p class="note">Free on Android, through Google Play.</p>
-    <p class="alt">On iPhone, or want launch news? Join the waitlist.</p>
-    <form class="join secondary" id="join" data-waitlist>
-      <label class="sr" for="email">Email address</label>
-      <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
-      <input type="text" name="_gotcha" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit">Get early access</button>
-    </form>
-    <p class="note" role="status">Free to join. No spam. iPhone to follow.</p>
-  </div>
+<main id="main">
 
-  <div class="phone-col">
-    <div class="phone"><img class="shot" src="app-home-v3.webp?v=1" width="480" height="1011" alt="DEFIO home screen showing Effort and Nutrition scores, calories burned, deficit and eaten, steps, workouts and macros"></div>
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="status"><i aria-hidden="true"></i>Beta now open on Android</p>
+      <h1><span>Know your deficit.</span> <span>Reach your goal.</span></h1>
+      <p class="promise">Your week counts. Not just your day.</p>
+      <p class="lead">Have the takeaway. DEFIO tracks your calories, macros and activity over the last 7 days, and shows you how to balance one big night so you still get there.</p>
+      <div class="cta">
+        <a class="btn" href="https://play.google.com/apps/testing/com.senghanilabs.health" data-apple="Join the iPhone waitlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span>Download the beta</span></a>
+        <a class="link" href="#waitlist" data-android="On Android? Download the beta">On iPhone? Join the waitlist</a>
+      </div>
+      <p class="fine">Free on Google Play. Every new account gets 14 days of Premium, no card needed.</p>
+    </div>
+
+    <div class="dial-col">
+      <div class="dial">
+        <svg class="ring" viewBox="0 0 800 800" role="img" aria-label="Seven days round a dial. Saturday went over; the week is still on plan.">
+          <path class="base day" style="--i:0" d="M400.0 41.0L400.0 7.0M427.5 33.0L428.7 17.1M454.8 36.1L457.2 20.3M481.9 41.2L485.4 25.6M508.5 48.3L513.2 33.1M607.3 95.9L616.3 82.7M629.4 112.3L639.4 99.8M650.3 130.2L661.2 118.5M669.8 149.7L681.5 138.8"/>
+          <path class="base day over" style="--i:1" d="M680.7 176.2L707.3 155.0M704.1 192.7L717.3 183.7M718.7 216.0L732.6 208.0M731.6 240.3L746.0 233.4M742.6 265.6L757.5 259.7M767.0 372.5L782.9 371.3M768.0 400.0L784.0 400.0M767.0 427.5L782.9 428.7M763.9 454.8L779.7 457.2"/>
+          <path class="base day" style="--i:2" d="M750.0 479.9L783.1 487.5M751.7 508.5L766.9 513.2M742.6 534.4L757.5 540.3M731.6 559.7L746.0 566.6M718.7 584.0L732.6 592.0M650.3 669.8L661.2 681.5M629.4 687.7L639.4 700.2M607.3 704.1L616.3 717.3M584.0 718.7L592.0 732.6"/>
+          <path class="base day" style="--i:3" d="M555.8 723.4L570.5 754.1M534.4 742.6L540.3 757.5M508.5 751.7L513.2 766.9M481.9 758.8L485.4 774.4M454.8 763.9L457.2 779.7M345.2 763.9L342.8 779.7M318.1 758.8L314.6 774.4M291.5 751.7L286.8 766.9M265.6 742.6L259.7 757.5"/>
+          <path class="base day" style="--i:4" d="M244.2 723.4L229.5 754.1M216.0 718.7L208.0 732.6M192.7 704.1L183.7 717.3M170.6 687.7L160.6 700.2M149.7 669.8L138.8 681.5M81.3 584.0L67.4 592.0M68.4 559.7L54.0 566.6M57.4 534.4L42.5 540.3M48.3 508.5L33.1 513.2"/>
+          <path class="base day" style="--i:5" d="M50.0 479.9L16.9 487.5M36.1 454.8L20.3 457.2M33.0 427.5L17.1 428.7M32.0 400.0L16.0 400.0M33.0 372.5L17.1 371.3M57.4 265.6L42.5 259.7M68.4 240.3L54.0 233.4M81.3 216.0L67.4 208.0M95.9 192.7L82.7 183.7"/>
+          <path class="base day" style="--i:6" d="M119.3 176.2L92.7 155.0M130.2 149.7L118.5 138.8M149.7 130.2L138.8 118.5M170.6 112.3L160.6 99.8M192.7 95.9L183.7 82.7M291.5 48.3L286.8 33.1M318.1 41.2L314.6 25.6M345.2 36.1L342.8 20.3M372.5 33.0L371.3 17.1"/>
+          <text style="--i:0" x="563.1" y="69.2">F</text>
+          <text class="over" style="--i:1" x="766.6" y="324.3">S</text>
+          <text style="--i:2" x="694.0" y="642.4">S</text>
+          <text style="--i:3" x="400.0" y="784.0">M</text>
+          <text style="--i:4" x="106.0" y="642.4">T</text>
+          <text style="--i:5" x="33.4" y="324.3">W</text>
+          <text style="--i:6" x="236.9" y="69.2">T</text>
+        </svg>
+        <div class="device"><img src="shots/home.webp?v=1" width="720" height="1599" alt="DEFIO's Home: 2,060 kcal burned, a 569 kcal deficit, 1,491 eaten, and 440 left to eat" fetchpriority="high"></div>
+        <p class="tagout sat"><b>Saturday</b>Takeaway night, 657 over</p>
+        <p class="tagout wk"><b>Last 7 days</b>564 a day under. On plan.</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap pad">
-    <h2 style="max-width:640px">More than a food diary.</h2>
-    <p class="body" style="margin-top:20px;max-width:620px;font-size:17px">Most calorie apps turn red the moment you go over. DEFIO gives you a plan instead.</p>
-    <div class="cards">
-      <article class="card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8EA22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 15h2M11 15h2M15 15h2"/></svg>
-        <h3>Your week, not your day</h3>
-        <p>Your goal is your weekly average. One heavy day never ruins your progress, and lighter days count in your favour.</p>
-      </article>
-      <article class="card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8EA22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg>
-        <h3>Burn it off</h3>
-        <p>Went over? See exactly what is left to burn off. Extra exercise clears it, and so do lighter days. Anything older than 7 days drops off by itself. No guilt, just a plan.</p>
-      </article>
-      <article class="card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8EA22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>
-        <h3>Motivation built in</h3>
-        <p>Effort and Nutrition scores, streaks and weekly averages show how you are really doing, and celebrate when you are right on plan. Your week in review plays as a short film you can share.</p>
-      </article>
-      <article class="card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8EA22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20c0-8 4-14 13-15-1 9-7 13-15 13"/><path d="M6 20c3-4 6-7 10-10"/></svg>
-        <h3>Built to reach your goal</h3>
-        <p>A plan that learns your body and adapts every week, so every day gets you closer to your target.</p>
-      </article>
-    </div>
-    <p class="cards-note">Burn it off is part of DEFIO Premium. New accounts get 14 days of Premium free, with no payment details needed.</p>
-  </div>
-</section>
-
-<section class="wrap pad inside">
-  <div class="inside-copy">
-    <h2>Know what's really in it.</h2>
-    <p class="body" style="margin-top:20px;font-size:17px">Scan a product, then tap “What's in this?”. Every ingredient DEFIO knows is marked Fine, Limit or Avoid, with why in plain words and where the advice comes from: the NHS, the Food Standards Agency, the WHO and other health bodies.</p>
-    <p class="body" style="margin-top:16px;font-size:17px">A simple key shows how processed the food is, so ultra-processed food (UPF) is easy to spot.</p>
-    <p class="body" style="margin-top:16px;font-size:17px">No barcode match? Take a photo of the ingredients. It is read on your phone and never sent anywhere. Free for everyone.</p>
-  </div>
-  <figure class="sample" aria-label="Example of an ingredients check in DEFIO">
-    <figcaption>Example biscuit</figcaption>
-    <div class="nova">
-      <div class="nova-top"><span>How processed</span><b>Ultra-processed (UPF)</b></div>
-      <div class="nova-bar" aria-hidden="true"><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4 on">4</i></div>
-    </div>
+<section class="works" aria-label="Works with">
+  <div class="wrap">
+    <p>Works with the watch and apps you already use, through Health Connect</p>
     <ul>
-      <li><span class="tag avoid">Avoid</span><div><b>Partially hydrogenated oil</b><span>A source of artificial trans fat, linked with heart disease. Source: WHO.</span></div></li>
-      <li><span class="tag limit">Limit</span><div><b>Sugar</b><span>Fine now and then. Adults should have no more than 30 g of added sugars a day. Source: NHS.</span></div></li>
-      <li><span class="tag fine">Fine</span><div><b>Lecithins</b><span>A natural fat, usually from soya or sunflower. No safety concern.</span></div></li>
+      <li>Samsung Health</li><li>Fitbit</li><li>Google Fit</li><li>Garmin Connect</li><li>WHOOP</li><li>Oura</li><li>Mi Fitness</li>
     </ul>
-  </figure>
-</section>
-
-<section class="wrap pad how">
-  <div>
-    <h2>Set up in two minutes.</h2>
-    <p class="body" style="margin-top:20px;font-size:17px">Tell DEFIO where you are and where you want to be. It handles the maths.</p>
   </div>
-  <ol>
-    <li><span class="n">01</span><div><div class="t">Choose your goal</div><div class="d">Lose fat, maintain or build. Set your target weight and get your daily calories, protein, carbs, fat and fibre.</div></div></li>
-    <li><span class="n">02</span><div><div class="t">Log and sync</div><div class="d">Scan barcodes, labels or ingredients with one camera, and let walks, runs and workouts sync from your phone, watch or fitness app.</div></div></li>
-    <li><span class="n">03</span><div><div class="t">Balance your week</div><div class="d">Watch your weekly average, burn off the extras, keep your streak going and see your goal date move closer.</div></div></li>
-  </ol>
 </section>
 
-<section class="wrap" style="padding-bottom:112px">
-  <div class="privacy">
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3FA8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <div>
-      <h2>Private by design</h2>
-      <p class="body" style="margin-top:12px;font-size:17px">Your health data is kept on your phone, and in a private cloud backup only if you make an account. It is never sold, and never used for adverts. The free version shows a small advert on three pages; the free trial and Premium have none. We only count the calories you burn above sitting still, so your numbers are honest. <a href="privacy.html">Read the privacy policy</a>.</p>
+<section class="week" id="week">
+  <div class="wrap">
+    <div class="head">
+      <h2>One pizza never ruined a week.</h2>
+      <p>Most apps turn red the moment you go over. DEFIO adds up your last 7 days instead, so a big night is one day out of seven. Move the slider and see.</p>
+    </div>
+
+    <div class="demo" id="demo">
+      <figure class="chart">
+        <figcaption>Deficit each day</figcaption>
+        <svg viewBox="0 0 640 372" role="img" aria-labelledby="demo-say">
+          <line class="zero" x1="16" y1="189" x2="560" y2="189"/>
+          <g id="bars"></g>
+          <line class="plan" x1="16" y1="66.9" x2="560" y2="66.9"/>
+          <text class="plan-name" x="570" y="64">Plan<tspan x="570" dy="1.2em">550</tspan></text>
+        </svg>
+        <ul class="key" aria-hidden="true"><li class="k-under">Deficit</li><li class="k-over">Over</li><li class="k-burn">Burned off</li></ul>
+      </figure>
+
+      <div class="controls">
+        <div class="slide">
+          <label for="over">Saturday night</label>
+          <output id="over-say" for="over">750 kcal over</output>
+          <input id="over" type="range" min="0" max="1200" step="50" value="750">
+        </div>
+        <button class="switch" id="burn" type="button" role="switch" aria-checked="false"><span><b>Burn it off <span class="tag">Premium</span></b><small id="burn-say">35 min of brisk walking a day, Sunday to Thursday</small></span><i aria-hidden="true"></i></button>
+        <div class="result" id="demo-say" role="status">
+          <p><strong id="avg">457</strong> kcal deficit a day, on average</p>
+          <p id="verdict">Still losing, about 0.4 kg a week.</p>
+        </div>
+      </div>
+      <p class="fine">Example for someone who weighs 82 kg, burns 2,480 kcal a day and plans a 550 kcal deficit. Yours is worked out from your own figures.</p>
     </div>
   </div>
 </section>
 
-<section class="band" style="border-bottom:none">
-  <div class="center">
-    <h2>Try it today.</h2>
-    <p class="lead">The DEFIO beta is open on Android. Download it from Google Play.</p>
-    <a class="download" href="https://play.google.com/apps/testing/com.senghanilabs.health"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Download Beta</a>
-    <p class="alt">Already testing? <a href="feedback.html">Send us feedback</a>.</p>
-    <p class="alt">On iPhone, or want launch news? Join the waitlist. One email when it's ready.</p>
-    <form class="join secondary" data-waitlist>
-      <label class="sr" for="email2">Email address</label>
-      <input id="email2" name="email" type="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
-      <input type="text" name="_gotcha" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit">Get early access</button>
-    </form>
-    <p class="note" role="status"></p>
+<section class="tour" id="tour">
+  <div class="wrap">
+    <div class="head">
+      <h2>See where you stand in a second.</h2>
+      <p>One clear figure at a time. The detail is a tap away when you want it.</p>
+    </div>
+    <div class="tour-in">
+      <div class="tour-phone" data-stop="0" aria-hidden="true">
+        <div class="device">
+          <img class="on" src="shots/home.webp?v=1" width="720" height="1599" alt="">
+          <img src="shots/burn-it-off.webp?v=1" width="720" height="1599" alt="" loading="lazy">
+          <img src="shots/calorie-bank.webp?v=1" width="720" height="1599" alt="" loading="lazy">
+          <img src="shots/progress.webp?v=1" width="720" height="1599" alt="" loading="lazy">
+        </div>
+      </div>
+      <div class="stops">
+        <article class="stop on">
+          <h3>Three rings. One answer.</h3>
+          <p>Burned, deficit, eaten. The middle ring is the one that moves your weight, and it changes with every walk, workout and meal.</p>
+          <div class="device"><img src="shots/home.webp?v=1" width="720" height="1599" alt="Home, with rings for calories burned, deficit and eaten" loading="lazy"></div>
+        </article>
+        <article class="stop">
+          <h3>Went over? Here’s today’s plan.</h3>
+          <p>A heavy day becomes something small and clear: a 45-minute walk, a 20-minute jog, or a little less at dinner. You choose how, and over how many days.</p>
+          <p class="tag">Premium</p>
+          <div class="device"><img src="shots/burn-it-off.webp?v=1" width="720" height="1599" alt="Burn it off, with a calorie debt of 324 kcal and today’s plan to clear it" loading="lazy"></div>
+        </article>
+        <article class="stop">
+          <h3>Good days pay for big nights.</h3>
+          <p>Beat your plan and the extra goes into your calorie bank. Spend it on a meal out, or use it to pay off a heavy day.</p>
+          <p class="tag">Premium</p>
+          <div class="device"><img src="shots/calorie-bank.webp?v=1" width="720" height="1599" alt="The calorie bank, with 422 kcal to spend" loading="lazy"></div>
+        </article>
+        <article class="stop">
+          <h3>A plan that learns your body.</h3>
+          <p>DEFIO compares what you eat and burn with what the scales really do, then corrects itself. Your target keeps working as your body changes.</p>
+          <div class="device"><img src="shots/progress.webp?v=1" width="720" height="1599" alt="Progress, with an average deficit of 564 kcal a day over the last 7 days" loading="lazy"></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="scan" id="scan">
+  <div class="wrap scan-in">
+    <figure class="plate" data-scan>
+      <img src="shots/bowl.webp?v=1" width="960" height="960" alt="A bowl of avocado, chickpeas, roasted sweet potato, cherry tomatoes and red cabbage" loading="lazy">
+      <div class="beam" aria-hidden="true"></div>
+      <svg viewBox="0 0 1000 1000" aria-hidden="true">
+        <path d="M370 330 258 206"/><path d="M800 380 846 226"/><path d="M510 510 196 452"/><path d="M775 610 816 782"/><path d="M330 740 214 868"/>
+        <circle cx="370" cy="330" r="11"/><circle cx="800" cy="380" r="11"/><circle cx="510" cy="510" r="11"/><circle cx="775" cy="610" r="11"/><circle cx="330" cy="740" r="11"/>
+      </svg>
+      <ul>
+        <li style="--x:20%;--y:18%;--n:0"><span>Cherry tomatoes</span><b>≈ 22 kcal</b></li>
+        <li style="--x:81%;--y:19%;--n:1"><span>Red cabbage</span><b>≈ 14 kcal</b></li>
+        <li style="--x:15%;--y:45%;--n:2"><span>Chickpeas</span><b>≈ 148 kcal</b></li>
+        <li style="--x:80%;--y:81%;--n:3"><span>Sweet potato</span><b>≈ 108 kcal</b></li>
+        <li style="--x:18%;--y:89%;--n:4"><span>Avocado</span><b>≈ 176 kcal</b></li>
+      </ul>
+    </figure>
+
+    <div class="scan-copy">
+      <h2>Take a photo. Get your macros.</h2>
+      <p>Point the camera at your plate. DEFIO names each food, works out how much is there and adds up the calories, protein, carbs and fat, even the dressing you’d forget to log.</p>
+      <dl class="total">
+        <div><dt>This bowl</dt><dd>≈ 562 <small>kcal</small></dd></div>
+        <div><dt>Protein</dt><dd>17 <small>g</small></dd></div>
+        <div><dt>Carbs</dt><dd>70 <small>g</small></dd></div>
+        <div><dt>Fat</dt><dd>28 <small>g</small></dd></div>
+      </dl>
+      <p class="fine">These are AI estimates, and DEFIO always marks them as estimates. Change any food or amount before you add it. We don’t keep your photo.</p>
+      <p class="tag">Premium</p>
+    </div>
+  </div>
+</section>
+
+<section class="inside" id="inside">
+  <div class="wrap inside-in">
+    <div class="inside-copy">
+      <h2>Know what’s really in it.</h2>
+      <p>Scan a product and tap “What’s in this?”. Every ingredient DEFIO knows is marked Fine, Limit or Avoid, with the reason in plain words and where the advice comes from: the NHS, the Food Standards Agency, the WHO and other health bodies.</p>
+      <p>No barcode match? Photograph the ingredients. The picture is read on your phone and never sent anywhere.</p>
+      <p class="tag free">Free for everyone</p>
+    </div>
+    <figure class="label" aria-label="Example of an ingredients check in DEFIO">
+      <figcaption>Iced vanilla biscuits</figcaption>
+      <p class="upf"><span>How processed</span><b>Ultra-processed (UPF)</b></p>
+      <div class="upf-bar" aria-hidden="true"><i></i><i></i><i></i><i>4</i></div>
+      <ul>
+        <li><span class="mark avoid">Avoid</span><div><b>Partially hydrogenated oil</b><p>A source of artificial trans fat, linked with heart disease. Source: WHO.</p></div></li>
+        <li><span class="mark limit">Limit</span><div><b>Sugar</b><p>Fine now and then. Adults should have no more than 30 g of added sugars a day. Source: NHS.</p></div></li>
+        <li><span class="mark fine-ok">Fine</span><div><b>Lecithins</b><p>A natural fat, usually from soya or sunflower. No safety concern.</p></div></li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<section class="more" id="more">
+  <div class="wrap">
+    <div class="head">
+      <h2>The part that keeps you going.</h2>
+      <p>Tracking only works if you want to open the app tomorrow.</p>
+    </div>
+    <div class="grid">
+      <article class="cell wide film">
+        <div class="cell-copy">
+          <h3>Your week, as a film.</h3>
+          <p>Your last 7 days play back as a short film made from your own figures. Watch it, or send it to a friend in high definition.</p>
+        </div>
+        <div class="screen">
+          <video id="film" src="shots/week.mp4?v=1" poster="shots/week.webp?v=1" width="540" height="960" muted loop playsinline preload="none" aria-label="A week in review film from DEFIO, with sample figures"></video>
+          <button type="button" id="film-play" aria-label="Pause the film" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="i-play" d="M8 4.5v15l12-7.5z"/></svg></button>
+        </div>
+      </article>
+      <article class="cell social">
+        <div class="cell-copy">
+          <h3>Easier together.</h3>
+          <p>Add friends, cheer each other on, and share a meal they can put in their own diary with one tap. You choose what they see, and never your weight.</p>
+          <p class="tag">Premium</p>
+        </div>
+        <div class="screen"><img src="shots/social.webp?v=1" width="720" height="1599" alt="DEFIO Social, with your ID card, your friends and your chats" loading="lazy"></div>
+      </article>
+      <article class="cell">
+        <div class="cell-copy">
+          <h3>A streak that forgives.</h3>
+          <p>Log a meal or a workout to keep your flame lit. Miss a day and a freeze can cover it.</p>
+        </div>
+        <div class="screen"><img src="shots/flame.webp?v=1" width="720" height="1599" alt="A 39 day flame streak" loading="lazy"></div>
+      </article>
+      <article class="cell">
+        <div class="cell-copy">
+          <h3>Every macro, every meal.</h3>
+          <p>Each food shows its macros and a score out of 100, so the better choice is easy to spot.</p>
+        </div>
+        <div class="screen"><img src="shots/food.webp?v=1" width="720" height="1599" alt="A protein bar’s page with its macros in a ring and a food score of 76" loading="lazy"></div>
+      </article>
+      <article class="cell">
+        <div class="cell-copy">
+          <h3>Dinner, already decided.</h3>
+          <p>A meal plan built round your target, with 29 meat-free recipes, most with 20 g of protein or more, and the week’s shopping list.</p>
+        </div>
+        <div class="screen"><img src="shots/ideas.webp?v=1" width="720" height="1599" alt="Food ideas that fit what is left to eat today" loading="lazy"></div>
+      </article>
+    </div>
+
+    <h3 class="list-title">And the everyday things, done properly.</h3>
+    <dl class="list">
+      <div><dt>One camera for everything</dt><dd>Barcodes, nutrition labels and ingredients, without switching modes.</dd></div>
+      <div><dt>Foods from your country first</dt><dd>Search Open Food Facts and USDA together, with local products at the top.</dd></div>
+      <div><dt>Say it instead</dt><dd>“Two slices of toast and a banana”, and it’s in your diary.</dd></div>
+      <div><dt>Vegan and vegetarian, marked</dt><dd>Shown when the label or ingredients say so, and “not known” when they don’t.</dd></div>
+      <div><dt>Nights out, planned ahead</dt><dd>See what a meal out adds, and get ahead of it before you go. <span class="tag">Premium</span></dd></div>
+      <div><dt>Workouts at home</dt><dd>Guided cardio, strength and HIIT with no equipment. Finish one to earn a treat. <span class="tag">Premium</span></dd></div>
+      <div><dt>Water, fasting and reminders</dt><dd>Nudges that know what you’ve already logged, so they only speak when they’re useful.</dd></div>
+      <div><dt>Your dashboard on the web</dt><dd>Log food at your desk, or bring your diary over from MyFitnessPal or Cronometer. <span class="tag">Premium</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="premium" id="premium">
+  <div class="wrap">
+    <div class="head">
+      <h2>Start with everything.</h2>
+      <p>Make a free account and you get 14 days of Premium. We don’t ask for a card, so there’s nothing to cancel. After that, the free app is yours for as long as you like.</p>
+    </div>
+    <div class="plans">
+      <article class="plan-card">
+        <h3>Free</h3>
+        <p class="plan-line">Know where you stand, every day.</p>
+        <p class="price"><strong>£0</strong></p>
+        <p class="price-note">For as long as you like. It may show a small advert on three pages.</p>
+        <ul>
+          <li>Calories, macros and a goal date worked out for you</li>
+          <li>Food diary, barcode and label scanner, voice logging</li>
+          <li>Ingredients check and how processed a food is</li>
+          <li>Deficit, Effort and Nutrition scores, and Progress</li>
+          <li>Meal plan, recipes and shopping list</li>
+          <li>Flame streak, medals and your week as a film</li>
+        </ul>
+        <a class="btn ghost" href="https://play.google.com/apps/testing/com.senghanilabs.health" data-apple="Join the iPhone waitlist">Download the beta</a>
+      </article>
+      <article class="plan-card best">
+        <div class="plan-top">
+          <h3>Premium</h3>
+          <div class="period" role="group" aria-label="How to pay">
+            <button type="button" data-period="year" aria-pressed="true">Yearly</button>
+            <button type="button" data-period="month" aria-pressed="false">Monthly</button>
+          </div>
+        </div>
+        <p class="plan-line">Get back on track after any night.</p>
+        <p class="price"><strong id="price">£4.17</strong> a month</p>
+        <p class="price-note" id="price-note">£49.99 billed once a year. That’s under 14p a day, and 48% less than paying monthly.</p>
+        <p class="plus">Everything in Free, and:</p>
+        <ul>
+          <li><b>Meal scan.</b> Calories and macros from one photo</li>
+          <li><b>Burn it off.</b> A clear plan for every heavy day</li>
+          <li><b>Calorie bank.</b> Save up good days, spend them on big nights</li>
+          <li><b>DEFIO Social.</b> Friends, groups and shared meals</li>
+          <li><b>Your dashboard on the web</b></li>
+          <li><b>No adverts</b></li>
+        </ul>
+        <a class="btn" href="https://play.google.com/apps/testing/com.senghanilabs.health" data-apple="Join the iPhone waitlist">Start 14 days free</a>
+        <!-- Premium is not on sale yet (app_settings.premium_sales_enabled is false).
+             When it is, say: Nothing to pay at the end of the 14 days unless you choose to
+             subscribe. Subscriptions renew until you cancel, any time, in Google Play. -->
+        <p class="fine">Subscriptions open soon, at these prices. Your 14 days start when you make an account, and nothing is charged when they end.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="private">
+  <div class="wrap private-in">
+    <h2>Your health data is yours.</h2>
+    <div class="facts">
+      <p><b>Kept on your phone.</b> Make an account and it’s also saved to a private backup, which you can delete at any time. Friends see only what you choose to share.</p>
+      <p><b>Never sold.</b> Your food, weight and health data are never used for adverts.</p>
+      <p><b>Accountable.</b> Made in the UK by SenghaniLabs, registered with the Information Commissioner’s Office (ZC329891). <a href="privacy.html">Read the privacy policy</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="questions" id="questions">
+  <div class="wrap questions-in">
+    <h2>Good questions.</h2>
+    <div class="qa">
+      <details open><summary>What happens when the 14 days end?</summary><p>Nothing is charged. You move to the free app and keep everything you’ve logged. Premium subscriptions open soon, at £7.99 a month or £49.99 a year, if you’d like it back.</p></details>
+      <details><summary>Do I need a watch?</summary><p>No. Your Android phone can count your steps by itself. If you have a watch, a band or a ring, DEFIO reads its steps, calories and workouts through Health Connect.</p></details>
+      <details><summary>What is a calorie deficit?</summary><p>Burning more than you eat. Keep it up and you lose weight. DEFIO works out a steady one for you, never plans to lose more than about 1% of your body weight a week, and won’t set your eating target below a safe minimum.</p></details>
+      <details><summary>Does it only work for losing weight?</summary><p>No. You can also choose to maintain, gain weight or build muscle, and your calories, macros and scores follow that goal.</p></details>
+      <details><summary>How accurate is Meal scan?</summary><p>It’s a good estimate, not a set of scales. It can misjudge a portion or miss something hidden, so you check the list and change anything before it’s added. For anything in a packet, the barcode or label is more exact.</p></details>
+      <details><summary>I’m vegetarian or vegan. Is it for me?</summary><p>Very much so. The recipes are all meat-free, and most have 20 g of protein or more. Foods show whether they’re vegan or vegetarian when the data says so, and the tips suggest protein that suits how you eat.</p></details>
+      <details><summary>Can I move from another app?</summary><p>Yes. With Premium, sign in on the web and import a CSV file from MyFitnessPal, Cronometer or a spreadsheet. It joins the diary on your phone.</p></details>
+      <details><summary>What does beta mean?</summary><p>Everything on this page is in the app today. Beta means we’re still polishing it with the people testing it, and <a href="feedback.html">your feedback</a> decides what comes next.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="last" id="get">
+  <div class="wrap last-in">
+    <div class="last-copy">
+      <h2>Your week starts with one meal.</h2>
+      <p>Log whatever you’re having next, and watch your week take shape.</p>
+      <a class="btn" href="https://play.google.com/apps/testing/com.senghanilabs.health" data-apple="Join the iPhone waitlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span>Download the beta</span></a>
+    </div>
+    <figure class="qr"><img src="shots/get.svg?v=1" width="164" height="164" alt="QR code for defioapp.com/get" loading="lazy"><figcaption>On a computer? Scan this with your phone.</figcaption></figure>
+  </div>
+  <div class="wrap">
+    <div class="wait" id="waitlist">
+      <div><h3>On iPhone?</h3><p>DEFIO comes to iPhone after Android. Leave your email and we’ll write once, when it’s ready.</p></div>
+      <div class="wait-form">
+        <form class="join" data-waitlist>
+          <label class="sr" for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" maxlength="254" required>
+          <input type="text" name="_gotcha" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn" type="submit">Join the waitlist</button>
+        </form>
+        <p class="note" role="status"></p>
+      </div>
+    </div>
   </div>
 </section>
 </main>
 
-<footer class="wrap">
-  <span>© 2026 SenghaniLabs</span>
-  <nav><a href="app/">Sign in</a><a href="feedback.html">Send feedback</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a></nav>
+<footer>
+  <div class="wrap">
+    <p class="fine">Pictures show the DEFIO app with sample data. DEFIO is for adults aged 18 and over. It isn’t medical advice: speak to your doctor before changing how you eat if you have a health condition, are pregnant, or have had an eating disorder.</p>
+    <div class="foot"><span>© 2026 SenghaniLabs</span><nav aria-label="More"><a href="app/">Sign in</a><a href="feedback.html">Send feedback</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="mailto:senghanilabs@gmail.com">senghanilabs@gmail.com</a></nav></div>
+  </div>
 </footer>
 
-<script src="waitlist.js?v=3"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "81a68753b0b44584b166899beeaaaef8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
