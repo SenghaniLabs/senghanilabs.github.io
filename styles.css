@@ -103,6 +103,28 @@ h2{margin:0;font-family:var(--display);font-weight:600;font-size:44px;line-heigh
 .card:hover{border-color:#2F4466;transform:translateY(-2px)}
 .card h3{margin:24px 0 10px;font-size:20px;font-weight:600}
 .card p,.body{margin:0;font-size:16px;line-height:1.6;color:var(--muted)}
+/* what's in it: the ingredients check */
+.inside{display:flex;flex-wrap:wrap;align-items:center;gap:64px}
+.inside-copy{flex:1 1 420px;min-width:0}
+.sample{flex:1 1 380px;min-width:0;margin:0;border:1px solid var(--line);border-radius:28px;padding:28px;background:linear-gradient(160deg,rgba(168,234,34,.07),rgba(63,168,255,.05) 45%,transparent 75%),var(--card)}
+.sample figcaption{font-family:var(--display);font-size:22px;font-weight:600}
+.sample ul{list-style:none;margin:0;padding:0}
+.sample li{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-top:1px solid var(--line)}
+.sample li:last-child{padding-bottom:0}
+.sample li b{display:block;font-size:16px;font-weight:600}
+.sample li div span{display:block;margin-top:4px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.tag{flex:none;min-width:62px;text-align:center;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px}
+.tag.avoid{color:#FF8A8A;background:rgba(255,107,107,.14)}
+.tag.limit{color:#FFB454;background:rgba(255,180,84,.14)}
+.tag.fine{color:var(--accent);background:rgba(168,234,34,.13)}
+.nova{margin:20px 0}
+.nova-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:15px;color:var(--muted)}
+.nova-top b{color:#FF8A8A;font-weight:700}
+.nova-bar{display:flex;gap:6px;margin-top:12px}
+.nova-bar i{flex:1;height:20px;border-radius:10px;opacity:.25;font-style:normal}
+.nova-bar .on{flex:2;opacity:1;color:var(--bg);font-size:12px;font-weight:800;line-height:20px;text-align:center}
+.nova-bar .n1{background:var(--accent)}.nova-bar .n2{background:#FFD84D}.nova-bar .n3{background:#FFA340}.nova-bar .n4{background:#FF6B6B}
+
 .how{display:flex;flex-wrap:wrap;gap:64px}
 .how>div{flex:1 1 340px}
 .how ol{flex:2 1 560px;margin:0;padding:0;list-style:none}

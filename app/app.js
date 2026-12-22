@@ -610,7 +610,7 @@ function render() {
   const chip = $("streak");
   chip.hidden = !(streak > 0) || view !== "home";
   chip.textContent = `🔥 ${streak}`;
-  chip.title = `${streak} day${streak === 1 ? "" : "s"} in a row on target`;
+  chip.title = `Flame streak: ${streak} day${streak === 1 ? "" : "s"}`;
 
   $("daynav").hidden = !(view === "home" || view === "nutrition");
   $("weeknav").hidden = view !== "progress";
@@ -683,7 +683,7 @@ function homeView() {
 
   const scores = panel("Your scores", isToday ? "Today" : fmtDay(state.day),
     h("div", { class: "rings two" },
-      scoreTile("Effort", f.effort, 15, effortInfo()),
+      scoreTile("Effort", f.effort, EFFORT_MAX, effortInfo()),
       scoreTile("Nutrition", f.nutrition, 10, nutritionInfo(f.waiting), f.waiting ? "Scored after your phone syncs" : null)),
     scoreAverages());
 
@@ -703,7 +703,7 @@ function scoreAverages() {
   const ef = avg(figs.map(f => f.effort)), nu = avg(figs.map(f => f.nutrition)), fs = avg(figs.map(f => f.foodScore));
   const one = v => (v === null ? "–" : (Math.round(v * 10) / 10).toFixed(1));
   return h("div", { class: "kv" },
-    h("div", {}, h("span", { text: "Effort, last 7 days" }), h("span", { text: `${one(ef)} / 15` })),
+    h("div", {}, h("span", { text: "Effort, last 7 days" }), h("span", { text: `${one(ef)} / ${EFFORT_MAX}` })),
     h("div", {}, h("span", { text: "Nutrition, last 7 days" }), h("span", { text: `${one(nu)} / 10` })),
     h("div", {}, h("span", { text: "Food score, last 7 days" }), h("span", { text: fs === null ? "–" : `${Math.round(fs)} / 100` })));
 }
@@ -724,11 +724,14 @@ function scoreTile(title, value, max, info, waitingSub) {
 
 const scoreWord = p => (p >= 0.9 ? "Outstanding" : p >= 0.75 ? "Great" : p >= 0.6 ? "Good" : "Keep going");
 
+// The same scale as the app (lib/scores.dart, since 1.28.2).
+const EFFORT_MAX = 18;
+
 function effortInfo() {
-  return { title: "Effort score", lines: ["Out of 15, from what you did that day:", [
-    "Workout time, harder workouts counting more: up to 9 points (2 hours moderate, 1.5 hours hard or 3 hours easy).",
+  return { title: "Effort score", lines: [`Out of ${EFFORT_MAX}, from what you did that day:`, [
+    "Workout time, harder workouts counting more: up to 12 points (3 hours moderate, 2 hours 15 hard or 4.5 hours easy).",
     "Different kinds of workout: up to 2 points.",
-    "Active calories: up to 4 points at 800 kcal."]] };
+    "Active calories: up to 4 points at 1,100 kcal."]] };
 }
 
 function nutritionInfo(waiting) {
@@ -873,7 +876,7 @@ function progressView() {
 
   const scores = panel("Average score", spanText(days),
     h("div", { class: "rings three" },
-      scoreTile("Effort", one(effort), 15, effortInfo()),
+      scoreTile("Effort", one(effort), EFFORT_MAX, effortInfo()),
       scoreTile("Nutrition", one(nutrition), 10, nutritionInfo(false)),
       ringTile({ title: "Steps", value: steps === null ? null : Math.round(steps).toLocaleString("en-GB"), unit: "a day", size: 132, stroke: 11,
         sub: `Goal ${(state.web?.stepsGoal || 10000).toLocaleString("en-GB")}`, progress: steps === null ? 0 : Math.min(2, steps / (state.web?.stepsGoal || 10000)), color: steps === null ? TRACK : C.steps })),
@@ -881,7 +884,7 @@ function progressView() {
       h("div", {}, h("span", { text: "Days with food logged" }), h("span", { text: `${figs.filter(f => f.entries.length).length} of 7` })),
       h("div", {}, h("span", { text: "Days on target" }), h("span", { text: `${figs.filter(f => f.hit === true).length} of 7` })),
       h("div", {}, h("span", { text: "Workouts" }), h("span", { text: `${figs.reduce((a, f) => a + f.workouts.length, 0)}` })),
-      state.web?.streak ? h("div", {}, h("span", { text: "Current streak" }), h("span", { text: `🔥 ${state.web.streak} day${state.web.streak === 1 ? "" : "s"}` })) : null));
+      state.web?.streak ? h("div", {}, h("span", { text: "Flame streak" }), h("span", { text: `🔥 ${state.web.streak} day${state.web.streak === 1 ? "" : "s"}` })) : null));
 
   const kg = deficit !== null && both.length >= 3 ? deficit * 7 / 7700 : null;
   const statsBox = h("div", { class: "chart" });
@@ -1189,10 +1192,10 @@ function wireDashboard() {
   $("next-week").addEventListener("click", () => { state.back = Math.max(0, state.back - 1); render(); });
   document.querySelectorAll("#tabbar [data-view]").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
   window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== state.view) { state.view = v; render(); } });
-  $("streak").addEventListener("click", () => explain("Your streak", [
-    `${state.web?.streak || 0} day${state.web?.streak === 1 ? "" : "s"} in a row on target.`,
-    "A day counts when what you ate is on target for your goal. Today counts once it's on target, and never ends a streak.",
-    "One missed day is forgiven, at most once in 7 days."]));
+  $("streak").addEventListener("click", () => explain("Your flame", [
+    `Lit for ${state.web?.streak || 0} day${state.web?.streak === 1 ? "" : "s"}.`,
+    "Log a meal or do a workout and that day keeps your flame alight. How much you eat never matters, and today never puts it out.",
+    "You start with one freeze and earn another every 7 days, up to 3. A missed day uses one by itself. Out of freezes? You have 3 days to relight your flame in the app."]));
   const meBtn = $("me-btn"), menu = $("me-menu");
   meBtn.addEventListener("click", e => { e.stopPropagation(); menu.hidden = !menu.hidden; meBtn.setAttribute("aria-expanded", String(!menu.hidden)); });
   document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) { menu.hidden = true; meBtn.setAttribute("aria-expanded", "false"); } });
