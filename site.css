@@ -81,12 +81,6 @@ h1 span{display:block}
 .ring text.over{fill:var(--amber)}
 .ring path,.ring text{opacity:.2;animation:lit .5s ease-out both;animation-delay:calc(.35s + var(--i)*.17s)}
 @keyframes lit{from{opacity:.2}to{opacity:1}}
-.tagout{position:absolute;padding:13px 17px;border-radius:18px;background:rgba(11,21,37,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line2),0 24px 50px -20px rgba(0,0,0,.9);font-size:15px;line-height:1.4;color:var(--text);animation:rise .7s var(--ease) both}
-.tagout b{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--dim)}
-.tagout b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
-.tagout.sat{right:3%;top:28%;animation-delay:1.05s}
-.tagout.sat b::before{background:var(--amber)}
-.tagout.wk{left:3%;bottom:32%;animation-delay:1.75s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* works with */
@@ -385,10 +379,6 @@ footer .fine{max-width:820px;font-size:13px}
   .dial .device{--w:59cqw;margin-top:16cqw}
   .ring text{font-size:33px}
   .ring path{stroke-width:5.6}
-  .tagout{padding:10px 13px;border-radius:15px;font-size:13.5px}
-  .tagout b{font-size:12px}
-  .tagout.sat{right:3.5%;top:26.5%}
-  .tagout.wk{left:3.5%;bottom:24%}
   .chart text{font-size:25px}
   .chart .plan-name{font-size:23px}
   .works p{max-width:none}
