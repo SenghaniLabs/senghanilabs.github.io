@@ -17,7 +17,7 @@ const CONFIG = {
   supabaseUrl: "https://cycglagonzjqirhbxtbc.supabase.co",
   supabaseKey: "sb_publishable_pfFMQCdiypx-o-M7dRce6Q_58NptJgY",
   googleClientId: "696291659829-pvhlte11o6b82jnl8742r5vijqqt1jlo.apps.googleusercontent.com",
-  play: "https://play.google.com/apps/testing/com.senghanilabs.health",
+  play: "https://play.google.com/store/apps/details?id=com.senghanilabs.health",
 };
 
 const MEALS = [

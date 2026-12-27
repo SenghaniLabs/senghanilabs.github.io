@@ -1,4 +1,4 @@
-// Beta feedback, sent to Formspree (the same form as the waitlist, marked "Feedback").
+// Feedback, sent to Formspree (the same form as the waitlist, marked "Feedback").
 // Kept in its own file so the page's security policy can block every inline script.
 "use strict";
 

@@ -1,6 +1,6 @@
 # DEFIO website
 
-https://defioapp.com is the home page, beta download, iPhone waitlist, feedback form and
+https://defioapp.com is the home page, Google Play download, iPhone waitlist, feedback form and
 legal pages for DEFIO by SenghaniLabs. Served by GitHub Pages from this repo; the domain
 is set by the `CNAME` file (DNS at Cloudflare, records "DNS only").
 
