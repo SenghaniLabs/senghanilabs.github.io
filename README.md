@@ -21,7 +21,3 @@ is set by the `CNAME` file (DNS at Cloudflare, records "DNS only").
   page has a Content-Security-Policy
 - Bump the `?v=` on a stylesheet, script or picture after changing it.
 
-## When Premium goes on sale
-In `index.html`, the Premium card says "Subscriptions open soon". The wording to use
-instead is in the comment above it. The first question under "Good questions" says the
-same thing: change both.
