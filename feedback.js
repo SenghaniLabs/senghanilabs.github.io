@@ -69,7 +69,7 @@ if (form) {
       sent++;
       thanks();
     } catch {
-      say("Something went wrong. Please try again in a moment, or email senghanilabs@gmail.com.", "err");
+      say("Something went wrong. Please try again in a moment, or email hello@defioapp.com.", "err");
       btn.disabled = false;
       btn.textContent = "Send feedback";
     }
