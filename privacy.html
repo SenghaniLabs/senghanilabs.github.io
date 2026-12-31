@@ -46,7 +46,7 @@
 
 <main class="text" id="main">
 <h1>Privacy Policy</h1>
-<p class="meta">Effective date: 30 December 2026</p>
+<p class="meta">Effective date: 31 December 2026</p>
 
 <h2 id="who">Who we are</h2>
 <p>DEFIO is made by Dharmesh Senghani, trading as SenghaniLabs, a sole trader in the United Kingdom ("SenghaniLabs", "we", "us"). We are the data controller for the personal data described here. Contact: <a href="mailto:hello@defioapp.com">hello@defioapp.com</a>, or SenghaniLabs, 53 Radley Gardens, Kenton, HA3 9NZ, United Kingdom. SenghaniLabs is registered with the UK Information Commissioner's Office (ICO), registration number ZC329891.</p>
@@ -54,7 +54,7 @@
 <h2>The short version</h2>
 <ul>
 <li>Your health and food data is stored on your phone. A DEFIO account is optional: if you make one, it keeps a private cloud backup that other users can't see.</li>
-<li>The only photo that ever leaves your phone is a meal photo, and only when you use Meal scan. We don't keep it.</li>
+<li>Only two kinds of photo ever leave your phone: a meal photo when you use Meal scan, and a photo of a product's packet when you ask DEFIO to read its ingredients. We don't keep either. A packet photo is made public on Open Food Facts only if you say yes to that photo.</li>
 <li>We never sell your data, and we never give your food, weight or health data to advertisers. The DEFIO app uses no analytics or tracking tools of its own. The free version may show adverts from Google AdMob, never on Home, during the free trial or with Premium (see Adverts in the free version).</li>
 <li>If you use DEFIO Social (Premium), your messages and the stats you choose to share are seen only by friends you accept and groups you are in.</li>
 <li>You can delete everything at any time: your account and cloud backups in Settings &gt; Account &gt; Delete account, and the data on your phone by uninstalling the app.</li>
@@ -99,12 +99,13 @@
 <li>Recipe links: the app downloads the web page you paste, to read the recipe.</li>
 <li>Shop links open in your web browser.</li>
 <li>Meal scan, only when you use it: the photo of your meal goes through DEFIO's meal scan server to Anthropic (see Meal scan below).</li>
+<li>Packet photos, only when you photograph a product's ingredients to correct it: the photo goes through DEFIO's server to Anthropic and, only if you agree, to Open Food Facts (see Packet photos below).</li>
 <li>App settings: when it opens, the app asks DEFIO's server (Supabase) which version is the newest, and whether Premium sales and adverts are switched on. If you are signed in, the request carries your sign-in, so the server can tell whether your account is on our testers list. Nothing else about you is sent.</li>
 </ul>
 <p>Like any internet request, these services can see your phone's internet (IP) address. Their own privacy policies apply.</p>
 
 <h2>Camera</h2>
-<p>The camera is used to scan barcodes, to read a nutrition label or ingredients list you photograph, to photograph a meal for Meal scan, and, if you choose, to take a selfie for your cartoon avatar. Barcodes, label text and faces are recognised on the phone itself (Google ML Kit, which works offline), and those photos are not uploaded. Label and ingredients photos and selfies are deleted as soon as they have been read. Ingredients are rated by a guide built into the app, and the lists you look at stay on your phone (and in your cloud backup if you use it). Meal photos are the only photos that leave the phone (see Meal scan).</p>
+<p>The camera is used to scan barcodes, to read a nutrition label or ingredients list you photograph, to photograph a meal for Meal scan, and, if you choose, to take a selfie for your cartoon avatar. Barcodes, label text and faces are recognised on the phone itself (Google ML Kit, which works offline), and those photos are not uploaded. Label and ingredients photos and selfies are deleted as soon as they have been read. Ingredients are rated by a guide built into the app, and the lists you look at stay on your phone (and in your cloud backup if you use it). The only photos that leave the phone are meal photos (see Meal scan) and photos of the ingredients panel of a product with a barcode (see Packet photos).</p>
 
 <h2 id="meal-scan">Meal scan</h2>
 <p>Meal scan is part of DEFIO Premium and the 14-day free trial, and is optional: you can always log food without it. When you scan a meal, the photo (about 950 by 1270 pixels), and a note if you type or say one, is sent to DEFIO's meal scan server, which runs on Cloudflare. The server passes it to Anthropic's Claude API, which names the foods, estimates the amounts and where each one is in the photo, and estimates their calories and nutrients. Nothing else about you is sent: not your name, profile, diary, health data or email. The app logs these estimates, marked "≈", and offers matching foods from the food databases (and your own foods) if you want to swap.</p>
@@ -143,6 +144,10 @@
 
 <h2>Your country</h2>
 <p>The app reads which country your mobile network is in (no location needed), to suggest local shops and products first.</p>
+<h2 id="packet-photos">Packet photos</h2>
+<p>If a product's ingredients are missing or don't match your packet, you can photograph the ingredients panel. The app first removes hidden details from the photo, such as where and when it was taken. The photo then goes to DEFIO's server, which runs on Cloudflare, and on to Anthropic's Claude API, which copies out the ingredients and allergens. A random number that stands for your phone goes with it, to count the daily limit; your name, profile, diary and health data do not. The answer is saved on your phone for that product (and in your cloud backup if you use it).</p>
+<p>We don't keep the photo. The server keeps the answer, not the photo, for 7 days under a fingerprint of the photo, and the counts for 2 days. Anthropic may keep the photo for a limited time under its own retention policy, as with Meal scan.</p>
+<p>The app may then ask whether to share that photo with Open Food Facts, a free public food database, so the product can be corrected for everyone. It asks each time, and nothing is shared unless you say yes. If you do, DEFIO's server sends the photo, the barcode, the language, the app's version and a scrambled number that stands for your phone, under DEFIO's own account and not your name. The photo becomes public under the Creative Commons Attribution-ShareAlike licence, and others may copy and reuse it, so it may not be possible to take it back completely. Email us if you want us to ask Open Food Facts to remove one. Only photograph the packet: no people or anything private.</p>
 <h2 id="waitlist">Website waitlist</h2>
 <p>If you join the waitlist on this website, we collect your email address so we can tell you when DEFIO is ready on iPhone. Sign-ups are processed by our form provider, Formspree, on our behalf. We use your email only for news about DEFIO on iPhone, and every email includes a way to unsubscribe. We delete waitlist emails within 12 months of the iPhone launch, or sooner if you ask. Our legal basis is your consent, which you can withdraw at any time by emailing us.</p>
 
@@ -157,14 +162,15 @@
 <ul>
 <li>To give you the app and your account, back it up and run Premium, Social and DEFIO on the web: because you asked for them (our agreement with you).</li>
 <li>Your food, weight, body and activity data can say something about your health, so it is "special category" data. Kept only on your phone, it never reaches us. We keep it in your cloud backup, and show the stats you pick to your friends, only with your explicit consent: the tick before you make or sign in to an account, and your choices in Social &gt; What friends can see. You can withdraw it at any time by deleting your account or switching stats off; this does not make what we did before unlawful.</li>
-<li>Meal scan: because you asked for it, each time you scan.</li>
-<li>Personalised adverts: your consent, which you can change in Settings &gt; Privacy choices. Non-personalised adverts and limiting meal scans: our legitimate interest in keeping DEFIO free and fair to run.</li>
+<li>Meal scan, and reading a packet photo: because you asked for it, each time.</li>
+<li>Sharing a packet photo with Open Food Facts: your consent, asked for each photo.</li>
+<li>Personalised adverts: your consent, which you can change in Settings &gt; Privacy choices. Non-personalised adverts and limiting meal scans and packet photos: our legitimate interest in keeping DEFIO free and fair to run.</li>
 <li>Reports, blocks, message limits and keeping Social safe: our legitimate interest in protecting members, and our duties under the Online Safety Act 2023.</li>
 <li>We may also keep or share information when the law requires it, for example to answer a lawful request from the police or a court, or to protect someone's safety.</li>
 </ul>
 
 <h2>Who we share data with</h2>
-<p>We never sell or rent your data, and never share it for advertising. We use these service providers only to make the features above work, and they may only use it for that: Supabase (accounts, cloud backup, Social, app settings), Resend (sign-in emails), Cloudflare (meal scan server), Anthropic (meal scan), RevenueCat (Premium), Google (sign-in with Google, Google Play payments, and on-phone ML Kit, which sends no photos), Open Food Facts, USDA FoodData Central and OpenStreetMap (look-ups, with no personal details), and Formspree (the waitlist and feedback forms on defioapp.com). Google AdMob shows adverts in the free version as an independent controller (see Adverts in the free version); it never receives your app data. If DEFIO is ever sold or passed to someone else, your data would go with it under this policy, and we would tell you first.</p>
+<p>We never sell or rent your data, and never share it for advertising. We use these service providers only to make the features above work, and they may only use it for that: Supabase (accounts, cloud backup, Social, app settings), Resend (sign-in emails), Cloudflare (the server for meal scans and packet photos), Anthropic (reading those photos), RevenueCat (Premium), Google (sign-in with Google, Google Play payments, and on-phone ML Kit, which sends no photos), Open Food Facts, USDA FoodData Central and OpenStreetMap (look-ups, with no personal details; Open Food Facts also gets a packet photo when you choose to share it), and Formspree (the waitlist and feedback forms on defioapp.com). Google AdMob shows adverts in the free version as an independent controller (see Adverts in the free version); it never receives your app data. If DEFIO is ever sold or passed to someone else, your data would go with it under this policy, and we would tell you first.</p>
 
 <h2>International transfers</h2>
 <p>Your account, cloud backup and Social data are stored in Germany (Frankfurt), in the European Economic Area, which UK law recognises as giving personal data adequate protection. Cloudflare, Anthropic, RevenueCat, Resend and Google may process data outside the UK, mainly in the United States. Where they do, the transfer is protected by the safeguards the law requires, such as the UK Extension to the EU-US Data Privacy Framework or the UK's standard data transfer clauses in those providers' terms.</p>
@@ -175,7 +181,7 @@
 <li>Your account, cloud backups (the latest and the one before it), Social profile, friends and messages: until you delete them or your account. Deleting a message or a friend takes effect at once.</li>
 <li>Food and weights added on the web: until your phone collects them, then deleted.</li>
 <li>When your Premium ends: kept with your account until you delete it.</li>
-<li>Meal photos: not kept. Meal scan answers: 7 days. Meal scan counts: 2 days.</li>
+<li>Meal and packet photos: not kept by us. The answers: 7 days. The daily counts: 2 days. A packet photo you chose to share stays public on Open Food Facts.</li>
 <li>Reports: deleted automatically 30 days after we have dealt with them, and never kept for more than a year.</li>
 <li>Emails you send us: as long as we need them to help you, and no longer than 2 years.</li>
 <li>Data in Health Connect belongs to Health Connect and is not deleted by DEFIO.</li>
